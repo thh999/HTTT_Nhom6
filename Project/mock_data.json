@@ -1,0 +1,128 @@
+{
+  "users": [
+    {
+      "uid": "user_customer_001",
+      "email": "nguyenvana@example.com",
+      "fullName": "Nguyễn Văn A",
+      "role": "customer",
+      "phone": "0901234567",
+      "address": "123 Đường Lê Lợi, Quận 1, TP.HCM"
+    },
+    {
+      "uid": "user_customer_002",
+      "email": "tranthib@example.com",
+      "fullName": "Trần Thị B",
+      "role": "customer",
+      "phone": "0909876543",
+      "address": "456 Đường Nguyễn Huệ, Quận 1, TP.HCM"
+    },
+    {
+      "uid": "user_driver_longhaul_001",
+      "email": "taixe_longhaul_1@example.com",
+      "fullName": "Lê Văn C (Tài xế đường dài)",
+      "role": "driver_longhaul",
+      "phone": "0912345678",
+      "license": "FC-123456",
+      "vehiclePlate": "51C-999.99"
+    },
+    {
+      "uid": "user_driver_shuttle_001",
+      "email": "taixe_shuttle_1@example.com",
+      "fullName": "Phạm Văn D (Tài xế trung chuyển)",
+      "role": "driver_shuttle",
+      "phone": "0987654321",
+      "license": "C-654321",
+      "vehiclePlate": "59D-111.11"
+    },
+    {
+      "uid": "user_admin_001",
+      "email": "admin@3iexpress.com",
+      "fullName": "Quản Trị Viên",
+      "role": "admin"
+    },
+    {
+      "uid": "user_support_001",
+      "email": "support@3iexpress.com",
+      "fullName": "Nhân Viên Hỗ Trợ",
+      "role": "support"
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_001",
+      "trackingNumber": "3I-10001",
+      "senderName": "Nguyễn Văn A",
+      "senderPhone": "0901234567",
+      "senderAddress": "123 Đường Lê Lợi, Quận 1, TP.HCM",
+      "senderProvince": "Hồ Chí Minh",
+      "receiverName": "Trần Văn X",
+      "receiverPhone": "0911223344",
+      "receiverAddress": "789 Đường Trần Phú, Đà Nẵng",
+      "receiverProvince": "Đà Nẵng",
+      "status": "pending",
+      "fee": 150000,
+      "weight": 5,
+      "packageType": "Thực phẩm",
+      "customerId": "user_customer_001",
+      "createdAt": "2023-10-25T08:00:00Z"
+    },
+    {
+      "id": "order_002",
+      "trackingNumber": "3I-10002",
+      "senderName": "Trần Thị B",
+      "senderPhone": "0909876543",
+      "senderAddress": "456 Đường Nguyễn Huệ, Quận 1, TP.HCM",
+      "senderProvince": "Hồ Chí Minh",
+      "receiverName": "Lê Thị Y",
+      "receiverPhone": "0933445566",
+      "receiverAddress": "101 Đường Láng, Hà Nội",
+      "receiverProvince": "Hà Nội",
+      "status": "accepted",
+      "fee": 250000,
+      "weight": 12,
+      "packageType": "Hàng điện tử",
+      "customerId": "user_customer_002",
+      "driverId": "user_driver_longhaul_001",
+      "createdAt": "2023-10-26T09:30:00Z"
+    },
+    {
+      "id": "order_003",
+      "trackingNumber": "3I-10003",
+      "senderName": "Công ty ABC",
+      "senderPhone": "02838383838",
+      "senderAddress": "KCN Tân Bình, TP.HCM",
+      "senderProvince": "Hồ Chí Minh",
+      "receiverName": "Đại lý XYZ",
+      "receiverPhone": "02439393939",
+      "receiverAddress": "KCN Bắc Thăng Long, Hà Nội",
+      "receiverProvince": "Hà Nội",
+      "status": "in_transit",
+      "fee": 5000000,
+      "weight": 500,
+      "packageType": "Hàng công nghiệp",
+      "customerId": "user_customer_001",
+      "driverId": "user_driver_longhaul_001",
+      "createdAt": "2023-10-27T14:00:00Z"
+    },
+    {
+      "id": "order_004",
+      "trackingNumber": "3I-10004",
+      "senderName": "Nguyễn Văn A",
+      "senderPhone": "0901234567",
+      "senderAddress": "123 Đường Lê Lợi, Quận 1, TP.HCM",
+      "senderProvince": "Hồ Chí Minh",
+      "receiverName": "Phạm Văn Z",
+      "receiverPhone": "0977889900",
+      "receiverAddress": "12 Đường 3/2, Cần Thơ",
+      "receiverProvince": "Cần Thơ",
+      "status": "delivered",
+      "fee": 120000,
+      "weight": 3,
+      "packageType": "Bưu phẩm",
+      "customerId": "user_customer_001",
+      "driverId": "user_driver_shuttle_001",
+      "createdAt": "2023-10-20T10:00:00Z",
+      "deliveredAt": "2023-10-22T16:00:00Z"
+    }
+  ]
+}

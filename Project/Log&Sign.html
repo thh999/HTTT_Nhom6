@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập / Đăng ký - 3I Express</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Loading Spinner Styles */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(59, 130, 246, 0.2);
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            position: relative;
+        }
+
+        .loading-spinner::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(59, 130, 246, 0.1);
+            border-top: 3px solid #60a5fa;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite reverse;
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 20px;
+            text-align: center;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Success animation */
+        .success-checkmark {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #10b981;
+            position: relative;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .success-checkmark::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            width: 20px;
+            height: 10px;
+            border-left: 3px solid white;
+            border-bottom: 3px solid white;
+            animation: checkmark 0.6s ease-out 0.3s both;
+        }
+
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes checkmark {
+            0% {
+                width: 0;
+                height: 0;
+            }
+
+            100% {
+                width: 20px;
+                height: 10px;
+            }
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .max-w-7xl {
+                max-width: 100%;
+            }
+
+            .bg-white.rounded-lg.shadow-2xl {
+                border-radius: 16px;
+            }
+
+            .p-8.md\\:p-12 {
+                padding: 24px;
+            }
+
+            h2.text-3xl {
+                font-size: 1.75rem;
+            }
+
+            input,
+            select {
+                font-size: 16px;
+                /* Prevent zoom on iOS */
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+                min-height: 100vh;
+            }
+
+            .bg-white.rounded-lg.shadow-2xl {
+                margin: 0;
+                border-radius: 12px;
+            }
+
+            .p-8.md\\:p-12 {
+                padding: 20px;
+            }
+
+            .space-y-5>* {
+                margin-bottom: 16px;
+            }
+
+            .space-y-4>* {
+                margin-bottom: 12px;
+            }
+
+            h2.text-3xl {
+                font-size: 1.5rem;
+                margin-bottom: 12px !important;
+            }
+
+            .text-gray-500 {
+                font-size: 0.875rem;
+                margin-bottom: 20px !important;
+            }
+
+            button.w-full {
+                padding: 12px !important;
+                font-size: 1rem;
+            }
+
+            .text-sm {
+                font-size: 0.8rem;
+            }
+
+            /* Hide decorative images on small mobile */
+            .hidden.md\\:block {
+                display: none !important;
+            }
+
+            .md\\:col-span-3,
+            .md\\:col-span-2 {
+                grid-column: span 1;
+            }
+
+            input,
+            select {
+                padding: 12px !important;
+                font-size: 16px !important;
+            }
+
+            .loading-spinner {
+                width: 50px;
+                height: 50px;
+            }
+
+            .loading-text {
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .p-8.md\\:p-12 {
+                padding: 16px;
+            }
+
+            h2.text-3xl {
+                font-size: 1.25rem;
+            }
+
+            button.w-full {
+                padding: 10px !important;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Touch optimization */
+        @media (max-width: 768px) {
+
+            button,
+            a,
+            input,
+            select {
+                -webkit-tap-highlight-color: rgba(59, 130, 246, 0.2);
+                touch-action: manipulation;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="relative w-full max-w-7xl mx-auto">
+        <div id="login-container"
+            class="bg-white rounded-lg shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-5">
+            <div class="hidden md:block md:col-span-3">
+                <img src="https://github.com/thh999/my-image/blob/main/3itecj.png?raw=true"
+                    alt="Ảnh trang trí đăng nhập" class="w-full h-full object-cover">
+            </div>
+            <div class="p-8 md:p-12 flex flex-col justify-center md:col-span-2">
+                <a href="Landing.html" class="flex items-center space-x-2 mb-8 self-start">
+                    <i data-lucide="truck" class="h-8 w-8 text-blue-600"></i>
+                    <span class="font-bold text-xl text-gray-800">3I Express</span>
+                </a>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Đăng nhập</h2>
+                <p class="text-gray-500 mb-8">Chào mừng trở lại với 3I Express!</p>
+                <form id="login-form" class="space-y-5">
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-gray-700">Email hoặc Tên đăng
+                            nhập</label>
+                        <input type="email" id="login-email"
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            required>
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">Mật khẩu</label>
+                        <input type="password" id="login-password"
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            required>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="remember-me" name="remember-me" type="checkbox"
+                                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                            <label for="remember-me" class="ml-2 block text-sm text-gray-900">Ghi nhớ đăng nhập</label>
+                        </div>
+                        <div class="text-sm">
+                            <a href="#" id="show-forgot" class="font-medium text-blue-600 hover:text-blue-500">Quên mật
+                                khẩu?</a>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            Đăng nhập
+                        </button>
+                    </div>
+                    <p class="text-center text-sm text-gray-600">
+                        Chưa có tài khoản?
+                        <a href="#" id="show-register" class="font-medium text-blue-600 hover:text-blue-500">
+                            Đăng ký ngay
+                        </a>
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <div id="register-container"
+            class="bg-white rounded-lg shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-5 hidden">
+            <div class="hidden md:block md:col-span-3">
+                <img src="https://github.com/thh999/my-image/blob/main/3i%20face.jpg?raw=true"
+                    alt="Ảnh trang trí đăng ký" class="w-full h-full object-cover">
+            </div>
+            <div class="p-8 md:p-12 flex flex-col justify-center bg-[#E6F4F1] md:col-span-2">
+                <a href="Landing.html" class="flex items-center space-x-2 mb-8 self-start">
+                    <i data-lucide="truck" class="h-8 w-8 text-blue-600"></i>
+                    <span class="font-bold text-xl text-gray-800">3I Express</span>
+                </a>
+                <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">TẠO TÀI KHOẢN</h2>
+                <form id="register-form" class="space-y-4">
+                    <input type="text" id="register-name" placeholder="Họ và tên"
+                        class="w-full px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        required>
+                    <input type="email" id="register-email" placeholder="Email"
+                        class="w-full px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        required>
+                    <input type="tel" id="register-phone" placeholder="Số điện thoại"
+                        class="w-full px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        required>
+                    <input type="text" id="register-dob" placeholder="Ngày/ Tháng/ Năm sinh"
+                        onfocus="(this.type='date')" onblur="(this.type='text')"
+                        class="w-full px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        required>
+                    <input type="text" id="register-cccd" placeholder="Mã số CCCD"
+                        class="w-full px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        required>
+                    <input type="password" id="register-password" placeholder="Mật khẩu (ít nhất 6 ký tự)"
+                        class="w-full px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        required>
+                    <input type="password" id="register-confirm-password" placeholder="Nhập lại mật khẩu"
+                        class="w-full px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        required>
+                    <div class="flex items-center justify-between">
+                        <label class="text-sm text-gray-700">Tài khoản này dùng bởi:</label>
+                        <select id="register-role"
+                            class="w-1/2 px-4 py-3 bg-white/80 border-none rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            required>
+                            <option value="">-Tùy chọn-</option>
+                            <option value="customer">Khách hàng</option>
+                            <option value="shuttle_driver">Tài xế trung chuyển</option>
+                            <option value="long_haul_driver">Tài xế xe đường dài</option>
+                            <option value="support_staff">Nhân viên hỗ trợ</option>
+                        </select>
+                    </div>
+                    <div class="flex items-start pt-2">
+                        <input id="terms" type="checkbox"
+                            class="h-4 w-4 mt-1 text-gray-600 focus:ring-teal-500 border-gray-300 rounded" required>
+                        <label for="terms" class="ml-2 block text-sm text-gray-900">Bằng việc tạo tài khoản, tôi đồng ý
+                            với <a href="#" class="font-semibold text-blue-600">Điều khoản sử dụng</a> và <a href="#"
+                                class="font-semibold text-blue-600">Chính sách bảo mật</a> của chúng tôi</label>
+                    </div>
+                    <button type="submit"
+                        class="w-full py-4 px-4 bg-gray-500 hover:bg-gray-600 text-white font-bold rounded-full shadow-lg text-lg">
+                        Đăng ký tài khoản
+                    </button>
+                    <p class="text-center text-sm text-gray-600">
+                        Đã có tài khoản?
+                        <a href="#" id="show-login-from-register" class="font-medium text-blue-600 hover:text-blue-500">
+                            Đăng nhập
+                        </a>
+                    </p>
+                </form>
+            </div>
+        </div>
+        <div id="forgot-password-container"
+            class="bg-white rounded-lg shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-5 hidden">
+            <div class="hidden md:block md:col-span-3">
+                <img src="https://github.com/thh999/my-image/blob/main/3itecj.png?raw=true"
+                    alt="Ảnh trang trí quên mật khẩu" class="w-full h-full object-cover">
+            </div>
+            <div class="p-8 md:p-12 flex flex-col justify-center md:col-span-2">
+                <a href="Landing.html" class="flex items-center space-x-2 mb-8 self-start">
+                    <i data-lucide="truck" class="h-8 w-8 text-blue-600"></i>
+                    <span class="font-bold text-xl text-gray-800">3I Express</span>
+                </a>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Quên mật khẩu</h2>
+                <p class="text-gray-500 mb-8">Nhập email của bạn để nhận hướng dẫn đặt lại mật khẩu.</p>
+                <form id="forgot-form" class="space-y-5">
+                    <div>
+                        <label for="forgot-email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="forgot-email"
+                            class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            required>
+                    </div>
+                    <div>
+                        <button type="submit"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            Gửi yêu cầu
+                        </button>
+                    </div>
+                    <p class="text-center text-sm text-gray-600">
+                        Nhớ lại mật khẩu?
+                        <a href="#" id="back-to-login" class="font-medium text-blue-600 hover:text-blue-500">
+                            Quay lại đăng nhập
+                        </a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-container">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loading-text">Đang xử lý...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import các hàm bạn cần từ SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Cấu hình Firebase của bạn
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVmcBZozawgkE-iAYsHLswc_0Lr-J-XWk",
+            authDomain: "httt-10da1.firebaseapp.com",
+            projectId: "httt-10da1",
+            storageBucket: "httt-10da1.firebasestorage.app",
+            messagingSenderId: "487693876457",
+            appId: "1:487693876457:web:44e97ff764bb8f97010478"
+        };
+
+        // Khởi tạo Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Code xử lý giao diện người dùng (giữ nguyên không đổi)
+        lucide.createIcons();
+        const loginContainer = document.getElementById('login-container');
+        const registerContainer = document.getElementById('register-container');
+        const forgotPasswordContainer = document.getElementById('forgot-password-container');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginFromRegisterLink = document.getElementById('show-login-from-register');
+        const showForgotLink = document.getElementById('show-forgot');
+        const backToLoginLink = document.getElementById('back-to-login');
+
+        // Loading spinner elements
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loadingText = document.getElementById('loading-text');
+
+        // Functions to show/hide loading spinner
+        function showLoading(text = 'Đang xử lý...') {
+            loadingText.textContent = text;
+            loadingOverlay.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            loadingOverlay.classList.add('hidden');
+        }
+
+        function showSuccessAndRedirect(message, redirectUrl) {
+            // Đảm bảo overlay đang hiển thị
+            loadingOverlay.classList.remove('hidden');
+
+            // Thay toàn bộ nội dung overlay thành trạng thái thành công để tránh xung đột CSS
+            const container = loadingOverlay.querySelector('.loading-container');
+            container.innerHTML = '';
+
+            const successMark = document.createElement('div');
+            successMark.className = 'success-checkmark';
+            container.appendChild(successMark);
+
+            const text = document.createElement('div');
+            text.className = 'loading-text';
+            text.textContent = message || 'Đăng nhập thành công!';
+            container.appendChild(text);
+
+            // Chuyển hướng sau 1.5s cho cảm giác nhanh hơn
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 1500);
+        }
+
+        function showForm(formToShow) {
+            loginContainer.classList.add('hidden');
+            registerContainer.classList.add('hidden');
+            forgotPasswordContainer.classList.add('hidden');
+            formToShow.classList.remove('hidden');
+        }
+        showRegisterLink.addEventListener('click', (e) => { e.preventDefault(); showForm(registerContainer); });
+        showLoginFromRegisterLink.addEventListener('click', (e) => { e.preventDefault(); showForm(loginContainer); });
+        showForgotLink.addEventListener('click', (e) => { e.preventDefault(); showForm(forgotPasswordContainer); });
+        backToLoginLink.addEventListener('click', (e) => { e.preventDefault(); showForm(loginContainer); });
+
+        // --- LOGIC ĐĂNG NHẬP (Cập nhật với chuyển hướng theo vai trò) ---
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            // Hiển thị loading spinner
+            showLoading('Đang đăng nhập...');
+
+            try {
+                // Bước 1: Đăng nhập người dùng
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Cập nhật loading text
+                loadingText.textContent = 'Đang tải thông tin người dùng...';
+
+                // Bước 2: Lấy dữ liệu người dùng từ Firestore
+                const userDocRef = doc(db, 'users', user.uid);
+                const userDocSnap = await getDoc(userDocRef);
+
+                if (userDocSnap.exists()) {
+                    const userData = userDocSnap.data();
+                    // Normalize role: trim và lowercase để đảm bảo consistency
+                    let userRole = (userData.role || '').toString().trim().toLowerCase();
+
+                    console.log('📋 User role từ Firestore:', userRole);
+                    console.log('📋 Raw role value:', userData.role);
+
+                    // Bước 3: Chuyển hướng dựa trên vai trò với hiệu ứng thành công
+                    let redirectUrl = '';
+
+                    switch (userRole) {
+                        case 'customer':
+                            redirectUrl = 'customer_dashboard.html';
+                            console.log('✅ Người dùng là Khách hàng, chuyển hướng tới customer_dashboard.html');
+                            break;
+                        case 'shuttle_driver':
+                            redirectUrl = 'driver_shuttle.html';
+                            console.log('✅ Người dùng là Tài xế trung chuyển, chuyển hướng tới driver_shuttle.html');
+                            break;
+                        case 'long_haul_driver':
+                            redirectUrl = 'driver_longhaul.html';
+                            console.log('✅ Người dùng là Tài xế đường dài, chuyển hướng tới driver_longhaul.html');
+                            break;
+                        case 'support_staff':
+                        case 'staff': // Cho phép cả 'staff' và 'support_staff'
+                            redirectUrl = 'Admin/support_workspace.html';
+                            console.log('✅ Người dùng là Nhân viên hỗ trợ, chuyển hướng tới Admin/support_workspace.html');
+                            break;
+                        case 'manager':
+                        case 'admin': // Cho phép cả 'admin' và 'manager'
+                            redirectUrl = 'Admin/admin_new.html';
+                            console.log('✅ Người dùng là Quản lý, chuyển hướng tới Admin/admin_new.html');
+                            break;
+                        default:
+                            // Nếu không có role hoặc role không hợp lệ, mặc định chuyển về customer
+                            if (!userRole || userRole === '') {
+                                console.warn('⚠️ Không có role trong Firestore, mặc định là customer');
+                                userRole = 'customer';
+                                redirectUrl = 'customer_dashboard.html';
+                            } else {
+                                console.warn(`⚠️ Vai trò không xác định: "${userRole}", chuyển hướng mặc định tới customer_dashboard.html`);
+                                redirectUrl = 'customer_dashboard.html';
+                            }
+                    }
+
+                    showSuccessAndRedirect('Đăng nhập thành công!', redirectUrl);
+                } else {
+                    // Trường hợp không tìm thấy dữ liệu trong Firestore
+                    console.error("❌ Không tìm thấy dữ liệu người dùng trong Firestore!");
+                    hideLoading();
+                    alert('Đăng nhập thành công nhưng không tìm thấy thông tin tài khoản. Vui lòng đăng ký lại hoặc liên hệ hỗ trợ.');
+                    // Cho phép user vẫn vào được trang customer như mặc định
+                    window.location.href = 'customer_dashboard.html';
+                }
+            } catch (error) {
+                console.error("Lỗi đăng nhập:", error);
+                hideLoading();
+                alert('Sai email hoặc mật khẩu. Vui lòng thử lại.');
+            }
+        });
+
+        // --- LOGIC ĐĂNG KÝ (Cập nhật với loading spinner) ---
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const phone = document.getElementById('register-phone').value;
+            const dob = document.getElementById('register-dob').value;
+            const cccd = document.getElementById('register-cccd').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const role = document.getElementById('register-role').value;
+
+            // --- THÊM RÀNG BUỘC VALIDATION ---
+            if (!name || !email || !phone || !dob || !cccd || !password || !role) {
+                alert('Vui lòng nhập đầy đủ tất cả các trường thông tin.');
+                return;
+            }
+            const isNumeric = (value) => /^\d+$/.test(value);
+            if (!isNumeric(phone) || phone.length !== 10) {
+                alert('Số điện thoại không hợp lệ. Vui lòng nhập đúng 10 chữ số.');
+                return;
+            }
+            if (!isNumeric(cccd) || cccd.length !== 12) {
+                alert('Mã số CCCD không hợp lệ. Vui lòng nhập đúng 12 chữ số.');
+                return;
+            }
+            if (password !== confirmPassword) {
+                alert('Mật khẩu nhập lại không khớp. Vui lòng thử lại.');
+                return;
+            }
+            // --- KẾT THÚC RÀNG BUỘC ---
+
+            // Hiển thị loading spinner
+            showLoading('Đang tạo tài khoản...');
+
+            try {
+                // Bước 1: Tạo tài khoản Firebase Auth
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                console.log('✅ Đã tạo tài khoản Firebase Auth cho:', user.email);
+
+                // Cập nhật loading text
+                loadingText.textContent = 'Đang lưu thông tin người dùng...';
+
+                // Bước 2: Lưu thông tin vào Firestore
+                const userDocRef = doc(db, 'users', user.uid);
+                // Lưu role đã được trim và lowercase để đảm bảo consistency
+                const cleanRole = role.trim().toLowerCase();
+
+                try {
+                    await setDoc(userDocRef, {
+                        fullName: name,
+                        email: email,
+                        phoneNumber: phone,
+                        dateOfBirth: dob,
+                        nationalId: cccd,
+                        role: cleanRole,
+                        createdAt: new Date().toISOString()
+                    });
+                    console.log('✅ Đã lưu thông tin người dùng vào Firestore với role:', cleanRole);
+                } catch (firestoreError) {
+                    console.error('❌ Lỗi khi lưu vào Firestore:', firestoreError);
+                    // Vẫn tiếp tục redirect nếu chỉ lỗi Firestore (tài khoản đã được tạo)
+                    alert('Tài khoản đã được tạo nhưng có lỗi khi lưu thông tin. Bạn vẫn có thể đăng nhập.');
+                }
+
+                // Bước 3: Xác định trang chuyển hướng dựa trên cleanRole (đã lowercase)
+                let redirectUrl = '';
+                switch (cleanRole) {
+                    case 'customer':
+                        redirectUrl = 'customer_dashboard.html';
+                        console.log('✅ Đăng ký thành công - Khách hàng, chuyển hướng tới customer_dashboard.html');
+                        break;
+                    case 'shuttle_driver':
+                        redirectUrl = 'driver_shuttle.html';
+                        console.log('✅ Đăng ký thành công - Tài xế trung chuyển, chuyển hướng tới driver_shuttle.html');
+                        break;
+                    case 'long_haul_driver':
+                        redirectUrl = 'driver_longhaul.html';
+                        console.log('✅ Đăng ký thành công - Tài xế đường dài, chuyển hướng tới driver_longhaul.html');
+                        break;
+                    case 'support_staff':
+                        redirectUrl = 'Admin/support_workspace.html';
+                        console.log('✅ Đăng ký thành công - Nhân viên hỗ trợ, chuyển hướng tới Admin/support_workspace.html');
+                        break;
+                    case 'manager':
+                        redirectUrl = 'Admin/admin_new.html';
+                        console.log('✅ Đăng ký thành công - Quản lý, chuyển hướng tới Admin/admin_new.html');
+                        break;
+                    default:
+                        redirectUrl = 'customer_dashboard.html'; // Mặc định chuyển về customer dashboard
+                        console.log(`⚠️ Đăng ký thành công - Role không xác định: ${cleanRole}, chuyển hướng mặc định tới customer_dashboard.html`);
+                }
+
+                // Bước 4: Hiển thị thành công và chuyển hướng đến trang phù hợp
+                console.log('🔄 Bắt đầu chuyển hướng đến:', redirectUrl);
+                showSuccessAndRedirect('Đăng ký thành công!', redirectUrl);
+
+            } catch (error) {
+                console.error("❌ Lỗi đăng ký:", error);
+                console.error("❌ Error code:", error.code);
+                console.error("❌ Error message:", error.message);
+                hideLoading();
+                let errorMessage = error.message;
+                if (error.code === 'auth/email-already-in-use') {
+                    errorMessage = 'Email này đã được sử dụng. Vui lòng chọn một email khác.';
+                } else if (error.code === 'auth/weak-password') {
+                    errorMessage = 'Mật khẩu quá yếu. Vui lòng chọn mật khẩu mạnh hơn (ít nhất 6 ký tự).';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'Email không hợp lệ. Vui lòng kiểm tra lại.';
+                }
+                alert(`Đã xảy ra lỗi: ${errorMessage}`);
+            }
+        });
+
+        // Xử lý form quên mật khẩu (giữ nguyên)
+        document.getElementById('forgot-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Yêu cầu đã được gửi! Vui lòng kiểm tra email. (demo)');
+        });
+    </script>
+</body>
+
+</html>

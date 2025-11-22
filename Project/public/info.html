@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin tài khoản - 3I Express</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .info-label {
+            font-size: 0.875rem; /* text-sm */
+            color: #6b7280; /* text-gray-500 */
+        }
+        .info-value {
+            font-size: 1rem; /* text-base */
+            color: #1f2937; /* text-gray-800 */
+            font-weight: 500; /* font-medium */
+        }
+        .info-input {
+             width: 100%;
+             padding: 0.5rem 0.75rem;
+             border: 1px solid #d1d5db;
+             border-radius: 0.375rem;
+             outline: none;
+        }
+        .info-input:focus {
+            ring: 2px;
+            ring-color: #3b82f6;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header Navigation -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="Landing.html" class="flex items-center space-x-2">
+                    <i data-lucide="truck" class="h-8 w-8 text-blue-600"></i>
+                    <span class="font-bold text-xl text-gray-800">3I Express</span>
+                </a>
+                <div class="flex items-center space-x-4">
+                    <a href="customer_dashboard.html" class="text-gray-600 hover:text-blue-600 font-medium">Bảng điều khiển</a>
+                    <a href="Log@Sign.html" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors text-sm">Đăng xuất</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-800 mb-8">Thông tin tài khoản</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Main Info Card -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-lg shadow-md">
+                    <div class="flex flex-col sm:flex-row items-start gap-8">
+                        <!-- Avatar -->
+                        <div class="relative flex-shrink-0">
+                            <img id="avatar-preview" src="https://placehold.co/128x128/E0E7FF/4F46E5?text=User" alt="Ảnh đại diện" class="w-32 h-32 rounded-full object-cover ring-4 ring-blue-100">
+                            <label for="avatar-upload" class="absolute bottom-0 right-0 bg-blue-600 text-white p-2 rounded-full cursor-pointer hover:bg-blue-700 transition-colors">
+                                <i data-lucide="camera" class="w-5 h-5"></i>
+                            </label>
+                            <input type="file" id="avatar-upload" class="hidden" accept="image/*">
+                        </div>
+
+                        <!-- User Details -->
+                        <div class="flex-grow space-y-6 w-full">
+                            <div id="info-display-section">
+                                <div class="info-item">
+                                    <p class="info-label">Mã khách hàng</p>
+                                    <p class="info-value">3I-123456</p>
+                                </div>
+                                <div class="info-item">
+                                    <p class="info-label">Họ và tên</p>
+                                    <p id="display-name" class="info-value">Nguyễn Văn An</p>
+                                </div>
+                                 <div class="info-item">
+                                    <p class="info-label">Email</p>
+                                    <p class="info-value text-gray-500">nguyen.van.an@email.com (Không thể thay đổi)</p>
+                                </div>
+                                <div class="info-item">
+                                    <p class="info-label">Số điện thoại</p>
+                                    <div class="flex items-center">
+                                        <p id="display-phone" class="info-value mr-2">0987654321</p>
+                                        <span class="flex items-center text-xs bg-green-100 text-green-700 font-semibold px-2 py-0.5 rounded-full">
+                                            <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Đã xác thực
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <p class="info-label">Địa chỉ mặc định</p>
+                                    <p id="display-address" class="info-value">123 Đường ABC, Phường 4, Quận 5, TP. Hồ Chí Minh</p>
+                                </div>
+                            </div>
+                            
+                            <div id="info-edit-section" class="hidden space-y-4">
+                                 <div>
+                                    <label for="edit-name" class="info-label">Họ và tên</label>
+                                    <input type="text" id="edit-name" class="info-input" value="Nguyễn Văn An">
+                                </div>
+                                <div>
+                                    <label for="edit-phone" class="info-label">Số điện thoại</label>
+                                    <input type="tel" id="edit-phone" class="info-input" value="0987654321">
+                                </div>
+                                 <div>
+                                    <label for="edit-address" class="info-label">Địa chỉ mặc định</label>
+                                    <textarea id="edit-address" class="info-input" rows="3">123 Đường ABC, Phường 4, Quận 5, TP. Hồ Chí Minh</textarea>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 space-x-3">
+                                <button id="edit-info-btn" class="bg-blue-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">Chỉnh sửa thông tin</button>
+                                <button id="save-changes-btn" class="hidden bg-green-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">Lưu thay đổi</button>
+                                <button id="cancel-edit-btn" class="hidden bg-gray-200 text-gray-700 px-5 py-2 rounded-lg font-semibold hover:bg-gray-300 transition-colors">Hủy</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions & History -->
+                <div class="space-y-8">
+                     <!-- Action Links -->
+                    <div class="bg-white p-6 rounded-lg shadow-md space-y-4">
+                         <h2 class="text-lg font-bold text-gray-800 mb-4">Quản lý & Tiện ích</h2>
+                         <a href="#" class="flex items-center p-3 -m-3 rounded-lg hover:bg-gray-100 transition-colors">
+                            <i data-lucide="book-user" class="w-6 h-6 text-blue-600 mr-4"></i>
+                            <span class="font-medium text-gray-700">Quản lý Sổ địa chỉ</span>
+                        </a>
+                         <a href="Log@Sign.html" class="flex items-center p-3 -m-3 rounded-lg hover:bg-gray-100 transition-colors">
+                            <i data-lucide="log-out" class="w-6 h-6 text-red-500 mr-4"></i>
+                            <span class="font-medium text-gray-700">Đăng xuất</span>
+                        </a>
+                    </div>
+
+                    <!-- History -->
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4">Lịch sử hoạt động</h2>
+                        <ul class="space-y-4 text-sm text-gray-600">
+                            <li class="flex items-start">
+                                <i data-lucide="log-in" class="w-4 h-4 mr-3 mt-1 text-gray-400"></i>
+                                <span>Đăng nhập lần cuối vào 08:15 12/10/2025 từ Chrome trên Windows</span>
+                            </li>
+                             <li class="flex items-start">
+                                <i data-lucide="phone" class="w-4 h-4 mr-3 mt-1 text-gray-400"></i>
+                                <span>Đã cập nhật số điện thoại vào 09:30 10/10/2025</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const editBtn = document.getElementById('edit-info-btn');
+        const saveBtn = document.getElementById('save-changes-btn');
+        const cancelBtn = document.getElementById('cancel-edit-btn');
+        const displaySection = document.getElementById('info-display-section');
+        const editSection = document.getElementById('info-edit-section');
+        const avatarUpload = document.getElementById('avatar-upload');
+        const avatarPreview = document.getElementById('avatar-preview');
+
+        // Toggle edit mode
+        editBtn.addEventListener('click', () => {
+            displaySection.classList.add('hidden');
+            editSection.classList.remove('hidden');
+            editBtn.classList.add('hidden');
+            saveBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+        });
+
+        function exitEditMode() {
+            displaySection.classList.remove('hidden');
+            editSection.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+            saveBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+        }
+
+        cancelBtn.addEventListener('click', exitEditMode);
+
+        // Save changes
+        saveBtn.addEventListener('click', () => {
+            document.getElementById('display-name').textContent = document.getElementById('edit-name').value;
+            document.getElementById('display-phone').textContent = document.getElementById('edit-phone').value;
+            document.getElementById('display-address').textContent = document.getElementById('edit-address').value;
+            exitEditMode();
+            // In a real app, you would send this data to the server
+            alert('Thông tin đã được cập nhật!');
+        });
+        
+        // Avatar upload
+        avatarUpload.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    avatarPreview.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+    </script>
+
+</body>
+</html>

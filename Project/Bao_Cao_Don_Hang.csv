@@ -1,0 +1,5 @@
+ID,Ma_Van_Don,Nguoi_Gui,SDT_Gui,Dia_Chi_Gui,Nguoi_Nhan,SDT_Nhan,Dia_Chi_Nhan,Trang_Thai,Cuoc_Phi,Khoi_Luong,Loai_Hang,Ngay_Tao
+order_001,3I-10001,Nguyễn Văn A,0901234567,"123 Đường Lê Lợi, Quận 1, TP.HCM",Trần Văn X,0911223344,"789 Đường Trần Phú, Đà Nẵng",pending,150000,5,Thực phẩm,2023-10-25
+order_002,3I-10002,Trần Thị B,0909876543,"456 Đường Nguyễn Huệ, Quận 1, TP.HCM",Lê Thị Y,0933445566,"101 Đường Láng, Hà Nội",accepted,250000,12,Hàng điện tử,2023-10-26
+order_003,3I-10003,Công ty ABC,02838383838,"KCN Tân Bình, TP.HCM",Đại lý XYZ,02439393939,"KCN Bắc Thăng Long, Hà Nội",in_transit,5000000,500,Hàng công nghiệp,2023-10-27
+order_004,3I-10004,Nguyễn Văn A,0901234567,"123 Đường Lê Lợi, Quận 1, TP.HCM",Phạm Văn Z,0977889900,"12 Đường 3/2, Cần Thơ",delivered,120000,3,Bưu phẩm,2023-10-20

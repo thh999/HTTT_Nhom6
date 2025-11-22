@@ -1,0 +1,46 @@
+rules_version='2'
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read access to orders collection for admin dashboard
+    match /orders/{orderId} {
+      allow read: if true; // Allow anyone to read orders for admin dashboard
+      allow create: if request.auth != null; // Authenticated users can create orders
+      allow update: if request.auth != null; // Authenticated users can update orders
+      allow delete: if request.auth != null; // Authenticated users can delete orders
+    }
+    
+    // Allow read access to users collection
+    match /users/{userId} {
+      allow read: if true; // Tạm thời cho phép đọc để export dữ liệu
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Support chat collection - REAL-TIME MESSAGING
+    match /support_chats/{chatId} {
+      // ✅ CHO PHÉP READ: Customer đọc tin nhắn của họ, Staff đọc tất cả
+      allow read: if request.auth != null;
+      
+      // ✅ CHO PHÉP CREATE: 
+      // - Customer có thể tạo tin nhắn với customerId == uid của họ và from == 'customer'
+      // - Staff có thể tạo tin nhắn với from == 'staff'
+      allow create: if request.auth != null && (
+        (request.resource.data.from == 'customer' && request.resource.data.customerId == request.auth.uid) ||
+        (request.resource.data.from == 'staff')
+      );
+      
+      // ✅ CHO PHÉP UPDATE: Cả customer và staff đều có thể update (mark as read, etc)
+      allow update: if request.auth != null;
+    }
+    
+    // Chat histories collection - allow staff and customers to read/write their own conversations
+    match /chat_histories/{chatId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Default rule for other collections
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

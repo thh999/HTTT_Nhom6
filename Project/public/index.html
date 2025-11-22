@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3I Express - Giải Pháp Vận Tải Toàn Diện</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --primary-color-hover: #2563eb;
+            --background-color: #f8fafc;
+            --text-color: #1e293b;
+            --card-bg: #ffffff;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            
+            /* Blue and white color scheme */
+            --gradient-primary: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 50%, #93c5fd 100%);
+            --gradient-secondary: linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 50%, #81d4fa 100%);
+            --gradient-accent: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+            --gradient-warm: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+            --gradient-cool: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
+            --gradient-dark: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+        }
+        
+        html {
+             scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 25%, #cbd5e1 50%, #94a3b8 75%, #64748b 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        /* Glassmorphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Enhanced header */
+        header {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        header:hover {
+            background: rgba(255, 255, 255, 0.9) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Animated logo */
+        .logo {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Enhanced buttons */
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Hero section enhancements */
+        #hero {
+            background: var(--gradient-primary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(255,255,255,0.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="200" cy="200" r="100" fill="url(%23a)"/><circle cx="800" cy="300" r="150" fill="url(%23a)"/><circle cx="400" cy="700" r="120" fill="url(%23a)"/></svg>');
+            animation: float 20s ease-in-out infinite;
+        }
+        
+        #hero h1 {
+            background: linear-gradient(45deg, #1e40af, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShine 3s ease-in-out infinite;
+        }
+        
+        @keyframes textShine {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        /* Card animations */
+        .card-hover {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Features section */
+        #features {
+            background: var(--gradient-accent);
+            position: relative;
+        }
+        
+        #features .bg-white {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        /* Why us section */
+        #why-us {
+            background: var(--gradient-warm);
+        }
+        
+        #why-us .bg-sky-50 {
+            background: rgba(255, 255, 255, 0.9) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        #why-us .bg-sky-50:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.15);
+        }
+        
+        /* Services section */
+        #services {
+            background: var(--gradient-secondary);
+        }
+        
+        /* Achievements section */
+        #achievements {
+            background: var(--gradient-dark);
+            color: white;
+        }
+        
+        #achievements h2, #achievements p {
+            color: white !important;
+        }
+        
+        #achievements .counter {
+            color: #dbeafe !important;
+        }
+        
+        /* Team section */
+        #team {
+            background: var(--gradient-primary);
+        }
+        
+        #team .bg-white {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        #team .bg-white:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        }
+        
+        /* FAQ section */
+        #faq {
+            background: var(--gradient-accent);
+            color: var(--text-color);
+        }
+        
+        #faq h2 {
+            color: var(--text-color) !important;
+        }
+        
+        #faq .bg-sky-50 {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: var(--text-color);
+        }
+        
+        /* Footer enhancements */
+        footer .bg-white {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+        }
+        
+        footer .bg-gray-800 {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%) !important;
+        }
+        
+        /* Scroll animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .slide-in-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide-in-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.6s ease;
+        }
+        
+        .slide-in-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Enhanced FAQ */
+        .faq-item {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .faq-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15);
+        }
+        
+        .faq-item details > summary { 
+            list-style: none; 
+            transition: all 0.3s ease;
+        }
+        
+        .faq-item details > summary:hover {
+            color: var(--primary-color);
+        }
+        
+        .faq-item details > summary::-webkit-details-marker { display: none; }
+        .faq-item .faq-answer { 
+            max-height: 0; 
+            overflow: hidden; 
+            transition: max-height 0.3s ease-out; 
+        }
+        .faq-item details[open] .faq-answer { max-height: 200px; }
+        .faq-item .faq-icon { transition: transform 0.3s; }
+        .faq-item details[open] .faq-icon { transform: rotate(45deg); }
+        
+        /* Toast enhancements */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast-success { background: linear-gradient(135deg, #10b981, #34d399); }
+        .toast-error { background: linear-gradient(135deg, #ef4444, #f87171); }
+        .toast-loading { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+
+        .form-error {
+            color: var(--error-color);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        input.invalid, select.invalid {
+            border-color: var(--error-color);
+        }
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+        }
+        .modal-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 0.5rem;
+            width: 90%;
+            max-width: 900px;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .modal-backdrop.show .modal-content {
+            transform: scale(1);
+        }
+        
+        /* Image hover effects */
+        img {
+            transition: all 0.3s ease;
+        }
+        
+        img:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+        
+        /* Text animations */
+        .animate-text {
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes textGlow {
+            from { text-shadow: 0 0 5px rgba(59, 130, 246, 0.5); }
+            to { text-shadow: 0 0 20px rgba(59, 130, 246, 0.8); }
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(59, 130, 246, 0.3);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #loading-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .loading-spinner-large {
+            width: 80px;
+            height: 80px;
+            border: 6px solid rgba(59, 130, 246, 0.2);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+    </style>
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-sky-50">
+    <div id="toast-container"></div>
+    
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div>
+            <div class="loading-spinner-large"></div>
+            <div class="loading-content">Đang tải trang...</div>
+        </div>
+    </div>
+    
+    <!-- Animated background particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- TRANG ĐÍCH (LANDING PAGE) -->
+    <div id="landing-page">
+        <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <a href="#" class="flex items-center space-x-2 logo">
+                        <i data-lucide="truck" class="h-8 w-8 text-blue-500"></i>
+                        <span class="font-bold text-xl text-slate-700 animate-text">3I Express</span>
+                    </a>
+                    <div class="hidden md:flex items-center space-x-8">
+                        <a href="#hero" class="text-slate-600 hover:text-blue-500 font-medium transition-colors duration-300">Trang chủ</a>
+                        <a href="#features" class="text-slate-600 hover:text-blue-500 font-medium transition-colors duration-300">Tính năng</a>
+                        <a href="#services" class="text-slate-600 hover:text-blue-500 font-medium transition-colors duration-300">Dịch vụ</a>
+                        <a href="#team" class="text-slate-600 hover:text-blue-500 font-medium transition-colors duration-300">Về chúng tôi</a>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button id="landing-login-btn" class="btn-primary px-5 py-2.5 rounded-lg font-semibold">Đăng nhập</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Hero Section -->
+            <section id="hero" class="py-20 bg-white relative overflow-hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                    <h1 class="text-4xl md:text-6xl font-bold text-slate-800 leading-tight fade-in">Gửi và nhận hàng dễ dàng qua xe khách</h1>
+                    <p class="mt-6 max-w-2xl mx-auto text-lg text-slate-600 fade-in">Chúng tôi kết nối những người cần gửi hàng với các chuyến xe khách đi khắp mọi miền. An toàn, nhanh chóng và tiết kiệm.</p>
+                    <div class="mt-8 flex justify-center space-x-4 fade-in">
+                        <button id="start-btn-1" class="btn-primary px-8 py-3 rounded-lg font-semibold text-lg">Bắt đầu</button>
+                        <button id="learn-more-btn" class="bg-slate-100 text-slate-700 px-8 py-3 rounded-lg font-semibold text-lg hover:bg-slate-200 transition-all duration-300 hover:scale-105">Tìm hiểu thêm</button>
+                    </div>
+                    <img src="https://raw.githubusercontent.com/thh999/my-image/refs/heads/main/%E1%BA%A3nh%20xe%203i.jpg" alt="Xe bus 3I Express trên đường" class="mt-12 rounded-xl shadow-2xl mx-auto fade-in">
+                </div>
+            </section>
+            
+             <!-- Features Section -->
+            <section id="features" class="py-24">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center fade-in">
+                        <h2 class="text-base font-semibold text-blue-500 tracking-wide uppercase">Tính năng</h2>
+                        <p class="mt-2 text-3xl font-extrabold text-slate-800 tracking-tight sm:text-4xl">Giải pháp vận chuyển thông minh</p>
+                        <p class="mt-4 max-w-2xl mx-auto text-xl text-slate-600">Ứng dụng của chúng tôi mang đến giải pháp vận chuyển hàng hóa hiện đại, kết nối người gửi và người nhận một cách dễ dàng.</p>
+                    </div>
+                    <div class="mt-12 bg-white rounded-lg shadow-xl p-8 card-hover">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                            <div class="slide-in-left">
+                                <h3 class="text-2xl font-bold text-slate-800">Vận chuyển an toàn và nhanh chóng</h3>
+                                <p class="mt-4 text-slate-600">Chúng tôi đảm bảo hàng hóa được vận chuyển an toàn và đúng thời gian.</p>
+                                <div class="mt-6 flex space-x-4">
+                                    <button id="start-btn-2" class="btn-primary px-6 py-2 rounded-lg font-semibold">Bắt đầu</button>
+                                    <button id="details-btn" class="text-blue-500 font-semibold flex items-center space-x-1 group">
+                                        <span>Chi tiết</span>
+                                        <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <img src="https://raw.githubusercontent.com/thh999/my-image/refs/heads/main/anh%20van%20chuyen.jpg" alt="Nhân viên đang xếp hàng lên xe" class="rounded-lg slide-in-right">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why Choose Us Section -->
+            <section id="why-us" class="py-24 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center fade-in">
+                         <h2 class="text-base font-semibold text-blue-500 tracking-wide uppercase">Lợi ích</h2>
+                        <p class="mt-2 text-3xl font-extrabold text-slate-800 tracking-tight sm:text-4xl">Tại sao chọn chúng tôi</p>
+                        <p class="mt-4 max-w-2xl mx-auto text-xl text-slate-600">Chúng tôi mang đến giải pháp vận chuyển hiệu quả, an toàn và tiết kiệm cho mọi nhu cầu.</p>
+                    </div>
+                    <div class="mt-12 grid gap-8 md:grid-cols-3">
+                        <div class="bg-sky-50 rounded-lg overflow-hidden shadow-md card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/GIA%20CA.jpg?raw=true" alt="Biểu đồ giá cả cạnh tranh" class="w-full h-48 object-cover">
+                            <div class="p-6">
+                                <h3 class="text-xl font-bold text-slate-800">Giá cả cạnh tranh</h3>
+                                <p class="mt-2 text-slate-600">Chúng tôi cung cấp mức giá hợp lý nhất trên thị trường.</p>
+                            </div>
+                        </div>
+                         <div class="bg-sky-50 rounded-lg overflow-hidden shadow-md card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/AN%20TOAN.jpg?raw=true" alt="Cam kết an toàn tuyệt đối" class="w-full h-48 object-cover">
+                             <div class="p-6">
+                                <h3 class="text-xl font-bold text-slate-800">An toàn tuyệt đối</h3>
+                                <p class="mt-2 text-slate-600">Hàng hóa được bảo vệ và theo dõi chặt chẽ trong suốt hành trình.</p>
+                            </div>
+                        </div>
+                         <div class="bg-sky-50 rounded-lg overflow-hidden shadow-md card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/NHANH%20CHONG.jpg?raw=true" alt="Đồng hồ tốc độ cho dịch vụ nhanh chóng" class="w-full h-48 object-cover">
+                             <div class="p-6">
+                                <h3 class="text-xl font-bold text-slate-800">Dịch vụ nhanh chóng</h3>
+                                <p class="mt-2 text-slate-600">Giao hàng nhanh chóng và đúng thời gian cam kết.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <!-- Services Section -->
+            <section id="services" class="py-24">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+                     <div class="text-center fade-in">
+                        <h2 class="text-base font-semibold text-blue-500 tracking-wide uppercase">Dịch vụ</h2>
+                        <p class="mt-2 text-3xl font-extrabold text-slate-800 tracking-tight sm:text-4xl">Các dịch vụ của chúng tôi</p>
+                        <p class="mt-4 max-w-2xl mx-auto text-xl text-slate-600">Chúng tôi cung cấp các giải pháp vận chuyển toàn diện cho mọi nhu cầu.</p>
+                    </div>
+                     <!-- Service 1 -->
+                    <div class="grid md:grid-cols-2 gap-8 items-center slide-in-left">
+                        <div>
+                            <span class="text-sm font-semibold text-blue-500">Gửi hàng</span>
+                            <h3 class="mt-2 text-2xl font-bold text-slate-800">Gửi hàng dễ dàng qua xe khách</h3>
+                            <p class="mt-4 text-slate-600">Chúng tôi hỗ trợ gửi hàng nhanh chóng và an toàn đến mọi điểm đến.</p>
+                        </div>
+                        <img src="https://github.com/thh999/my-image/blob/main/GUI%20HANG.jpg?raw=true" alt="Gửi hàng" class="rounded-lg shadow-md slide-in-right">
+                    </div>
+                     <!-- Service 2 -->
+                    <div class="grid md:grid-cols-2 gap-8 items-center slide-in-right">
+                        <img src="https://github.com/thh999/my-image/blob/main/NHAN%20HANG.jpg?raw=true" alt="Nhận hàng" class="rounded-lg shadow-md md:order-last slide-in-left">
+                        <div>
+                            <span class="text-sm font-semibold text-blue-500">Nhận hàng</span>
+                            <h3 class="mt-2 text-2xl font-bold text-slate-800">Nhận hàng tiện lợi tại điểm đến</h3>
+                            <p class="mt-4 text-slate-600">Nhận hàng dễ dàng và nhanh chóng tại các điểm quy định.</p>
+                        </div>
+                    </div>
+                     <!-- Service 3 -->
+                     <div class="grid md:grid-cols-2 gap-8 items-center slide-in-left">
+                        <div>
+                            <span class="text-sm font-semibold text-blue-500">Theo dõi</span>
+                            <h3 class="mt-2 text-2xl font-bold text-slate-800">Theo dõi đơn hàng theo thời gian thực</h3>
+                            <p class="mt-4 text-slate-600">Cập nhật vị trí và trạng thái đơn hàng mọi lúc.</p>
+                        </div>
+                        <img src="https://github.com/thh999/my-image/blob/main/ho%20tro.jpg?raw=true" alt="Theo dõi đơn hàng" class="rounded-lg shadow-md slide-in-right">
+                    </div>
+                     <!-- Service 4 -->
+                    <div class="grid md:grid-cols-2 gap-8 items-center slide-in-right">
+                        <img src="https://github.com/thh999/my-image/blob/main/h%E1%BB%97%20tr%E1%BB%A3%204.jpg?raw=true" alt="Hỗ trợ khách hàng" class="rounded-lg shadow-md md:order-last slide-in-left">
+                        <div>
+                            <span class="text-sm font-semibold text-blue-500">Hỗ trợ</span>
+                            <h3 class="mt-2 text-2xl font-bold text-slate-800">Hỗ trợ khách hàng chuyên nghiệp</h3>
+                            <p class="mt-4 text-slate-600">Đội ngũ hỗ trợ luôn sẵn sàng giải đáp mọi thắc mắc.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Achievements Section -->
+            <section id="achievements" class="py-24 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center">
+                    <div class="slide-in-left">
+                        <h2 class="text-base font-semibold text-blue-400 tracking-wide uppercase">Thành tích</h2>
+                        <p class="mt-2 text-3xl font-extrabold text-white tracking-tight sm:text-4xl">Những con số ấn tượng</p>
+                        <div class="mt-8 space-y-6">
+                            <div class="fade-in">
+                                <span class="text-5xl font-bold text-blue-200 counter" data-target="30">0</span>
+                                <p class="text-lg font-medium text-blue-100">Tăng trưởng hàng năm</p>
+                            </div>
+                             <div class="fade-in">
+                                <span class="text-5xl font-bold text-blue-200 counter" data-target="50">0</span>
+                                <p class="text-lg font-medium text-blue-100">Khách hàng hài lòng</p>
+                            </div>
+                             <div class="fade-in">
+                                <span class="text-5xl font-bold text-blue-200 counter" data-target="20">0</span>
+                                <p class="text-lg font-medium text-blue-100">Chi phí vận chuyển thấp hơn</p>
+                            </div>
+                        </div>
+                    </div>
+                     <img src="https://github.com/thh999/my-image/blob/main/Giai%20thuong.jfif?raw=true" alt="Giải thưởng công ty" class="rounded-lg shadow-lg slide-in-right">
+                </div>
+            </section>
+            
+            <!-- Team Section -->
+            <section id="team" class="py-24">
+                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                     <div class="text-center fade-in">
+                        <h2 class="text-base font-semibold text-blue-500 tracking-wide uppercase">Đội ngũ</h2>
+                        <p class="mt-2 text-3xl font-extrabold text-slate-800 tracking-tight sm:text-4xl">Đội ngũ của chúng tôi</p>
+                        <p class="mt-4 max-w-2xl mx-auto text-xl text-slate-600">Chúng tôi tự hào về đội ngũ chuyên nghiệp và nhiệt huyết.</p>
+                    </div>
+                    <div class="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+                        <!-- Nhật Minh -->
+                        <div class="text-center p-6 bg-white rounded-lg shadow-lg card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/Nh%E1%BA%ADt%20Minh.png?raw=true" class="w-48 h-48 mx-auto rounded-full object-cover">
+                            <h3 class="mt-6 text-xl font-bold text-slate-800">Nhật Minh</h3>
+                            <p class="text-blue-500 font-semibold">Giám đốc điều hành</p>
+                            <p class="mt-2 text-slate-600 text-sm">Người sáng lập với tầm nhìn phát triển dịch vụ vận chuyển hiện đại và hiệu quả.</p>
+                            <div class="mt-4 flex justify-center space-x-3">
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="globe" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                        <!-- Thu Giang -->
+                        <div class="text-center p-6 bg-white rounded-lg shadow-lg card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/Thu%20Giang.png?raw=true" class="w-48 h-48 mx-auto rounded-full object-cover">
+                            <h3 class="mt-6 text-xl font-bold text-slate-800">Thu Giang</h3>
+                            <p class="text-blue-500 font-semibold">Giám đốc vận hành</p>
+                             <p class="mt-2 text-slate-600 text-sm">Chuyên gia quản lý logistics với nhiều năm kinh nghiệm.</p>
+                            <div class="mt-4 flex justify-center space-x-3">
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="globe" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                        <!-- Hữu Huy -->
+                        <div class="text-center p-6 bg-white rounded-lg shadow-lg card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/Huu%20Huy.png?raw=true" class="w-48 h-48 mx-auto rounded-full object-cover">
+                            <h3 class="mt-6 text-xl font-bold text-slate-800">Hữu Huy</h3>
+                            <p class="text-blue-500 font-semibold">Trưởng phòng kỹ thuật</p>
+                            <p class="mt-2 text-slate-600 text-sm">Chuyên gia công nghệ phát triển ứng dụng di động.</p>
+                            <div class="mt-4 flex justify-center space-x-3">
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="globe" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                         <!-- Tuấn Khang -->
+                        <div class="text-center p-6 bg-white rounded-lg shadow-lg card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/Tuan%20Khang.png?raw=true" class="w-48 h-48 mx-auto rounded-full object-cover">
+                            <h3 class="mt-6 text-xl font-bold text-slate-800">Tuấn Khang</h3>
+                            <p class="text-blue-500 font-semibold">Trưởng đội tài xế</p>
+                             <p class="mt-2 text-slate-600 text-sm">Quản lý đội ngũ tài xế chuyên nghiệp và an toàn.</p>
+                            <div class="mt-4 flex justify-center space-x-3">
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="globe" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                        <!-- Bích Châm -->
+                        <div class="text-center p-6 bg-white rounded-lg shadow-lg card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/Bich%20Cham.png?raw=true" class="w-48 h-48 mx-auto rounded-full object-cover">
+                            <h3 class="mt-6 text-xl font-bold text-slate-800">Bích Châm</h3>
+                            <p class="text-blue-500 font-semibold">Chuyên viên marketing</p>
+                            <p class="mt-2 text-slate-600 text-sm">Chuyên gia xây dựng thương hiệu và chiến lược marketing.</p>
+                            <div class="mt-4 flex justify-center space-x-3">
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="globe" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                        <!-- Đăng Khoa -->
+                        <div class="text-center p-6 bg-white rounded-lg shadow-lg card-hover fade-in">
+                            <img src="https://github.com/thh999/my-image/blob/main/Dang%20Khoa.png?raw=true" class="w-48 h-48 mx-auto rounded-full object-cover">
+                            <h3 class="mt-6 text-xl font-bold text-slate-800">Đăng Khoa</h3>
+                            <p class="text-blue-500 font-semibold">Chuyên viên hỗ trợ</p>
+                            <p class="mt-2 text-slate-600 text-sm">Nhân viên hỗ trợ nhiệt tình và chuyên nghiệp.</p>
+                            <div class="mt-4 flex justify-center space-x-3">
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                                <a href="#" class="text-slate-400 hover:text-blue-500 transition-colors duration-300"><i data-lucide="globe" class="w-5 h-5"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- FAQ Section -->
+            <section id="faq" class="py-24 bg-white">
+                <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-center text-3xl font-extrabold text-slate-800 sm:text-4xl">Câu hỏi thường gặp</h2>
+                    <div class="mt-12 space-y-4">
+                        <!-- FAQ Item 1 -->
+                        <div class="faq-item bg-sky-50 p-6 rounded-lg">
+                            <details>
+                                <summary class="font-semibold text-lg cursor-pointer flex justify-between items-center">
+                                    Làm thế nào để gửi hàng qua ứng dụng?
+                                    <i data-lucide="plus" class="faq-icon w-5 h-5 text-blue-500"></i>
+                                </summary>
+                                <p class="faq-answer mt-4 text-slate-600">Bạn chỉ cần nhập địa chỉ người gửi và người nhận, thông tin kiện hàng (kích thước, cân nặng, loại hàng), tải ảnh sản phẩm, rồi chọn hình thức gửi: ra bến xe, xe trung chuyển đến lấy, hoặc gặp tại điểm trên tuyến đường xe đi qua.</p>
+                            </details>
+                        </div>
+                         <!-- FAQ Item 2 -->
+                         <div class="faq-item bg-sky-50 p-6 rounded-lg">
+                            <details>
+                                <summary class="font-semibold text-lg cursor-pointer flex justify-between items-center">
+                                    Tôi có thể gửi hàng ngược/trả hàng không?
+                                    <i data-lucide="plus" class="faq-icon w-5 h-5 text-blue-500"></i>
+                                </summary>
+                                <p class="faq-answer mt-4 text-slate-600">Có. Ứng dụng hỗ trợ logistics ngược. Bạn có thể dễ dàng đặt lệnh “Gửi lại hàng”. Với đơn mua bán, phí trả hàng sẽ tùy trường hợp: nếu lỗi do người bán (hàng hỏng, sai mô tả) thì người bán trả phí; nếu người mua đổi ý thì người mua trả phí.</p>
+                            </details>
+                        </div>
+                         <!-- FAQ Item 3 -->
+                         <div class="faq-item bg-sky-50 p-6 rounded-lg">
+                            <details>
+                                <summary class="font-semibold text-lg cursor-pointer flex justify-between items-center">
+                                    Nếu giao hàng không thành công thì sao?
+                                    <i data-lucide="plus" class="faq-icon w-5 h-5 text-blue-500"></i>
+                                </summary>
+                                <p class="faq-answer mt-4 text-slate-600">Khi đơn không giao được, ứng dụng sẽ báo ngay cho cả người gửi và người nhận. Người gửi có thể chọn: hoàn hàng, lưu kho tạm thời, tiêu hủy hoặc thanh lý.</p>
+                            </details>
+                        </div>
+                        <!-- FAQ Item 4 -->
+                         <div class="faq-item bg-sky-50 p-6 rounded-lg">
+                            <details>
+                                <summary class="font-semibold text-lg cursor-pointer flex justify-between items-center">
+                                    Có bắt buộc ra bến xe để gửi/nhận hàng không?
+                                    <i data-lucide="plus" class="faq-icon w-5 h-5 text-blue-500"></i>
+                                </summary>
+                                <p class="faq-answer mt-4 text-slate-600">Không. Bạn có thể chọn dịch vụ xe trung chuyển đến lấy hoặc giao tận nơi trong bán kính 10km tính từ bến. Ngoài ra có thể hẹn điểm dọc tuyến đường xe đi qua để thuận tiện hơn.</p>
+                            </details>
+                        </div>
+                        <!-- FAQ Item 5 -->
+                         <div class="faq-item bg-sky-50 p-6 rounded-lg">
+                            <details>
+                                <summary class="font-semibold text-lg cursor-pointer flex justify-between items-center">
+                                    Nếu người nhận bom hàng/thất hẹn thì sao?
+                                    <i data-lucide="plus" class="faq-icon w-5 h-5 text-blue-500"></i>
+                                </summary>
+                                <p class="faq-answer mt-4 text-slate-600">Trong trường hợp người nhận từ chối vô lý, tiền cọc sẽ được dùng để trả phí vận chuyển. Nếu một tài khoản bom hàng nhiều lần, hệ thống có thể giảm uy tín hoặc chặn sử dụng dịch vụ.</p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <footer class="bg-white">
+            <div class="max-w-5xl mx-auto pt-16 pb-8 px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl font-extrabold text-slate-800 sm:text-4xl">
+                    Dịch vụ gửi hàng đường dài nhanh chóng và đáng tin cậy
+                </h2>
+                <div class="mt-12 relative inline-block">
+                    <img src="https://github.com/thh999/my-image/blob/main/%E1%BA%A3nh%205%20sao.jpg?raw=true" alt="Đội ngũ 3I Express" class="rounded-lg shadow-lg max-w-full h-auto">
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 text-white">
+                <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl font-extrabold text-center mb-8">Liên hệ với chúng tôi</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                        <div>
+                            <i data-lucide="mail" class="w-8 h-8 mx-auto text-blue-300"></i>
+                            <h3 class="mt-4 font-semibold text-white">Email</h3>
+                            <p class="text-blue-100">support@3iexpress.com</p>
+                        </div>
+                        <div>
+                            <i data-lucide="phone" class="w-8 h-8 mx-auto text-blue-300"></i>
+                            <h3 class="mt-4 font-semibold text-white">Điện thoại</h3>
+                            <p class="text-blue-100">+84 1900 633 311</p>
+                        </div>
+                        <div>
+                            <i data-lucide="map-pin" class="w-8 h-8 mx-auto text-blue-300"></i>
+                            <h3 class="mt-4 font-semibold text-white">Văn phòng</h3>
+                            <p class="text-blue-100">Tòa nhà 3iExpress, 45 Nguyễn Huệ, Quận 1, TP. HCM</p>
+                        </div>
+                    </div>
+                     <div class="mt-12 border-t border-blue-300 pt-8 text-center text-blue-200 text-sm">
+                        <p>© 2025 3I Express. All rights reserved.</p>
+                     </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- GIAO DIỆN ỨNG DỤNG CHÍNH (ẨN) -->
+    <div id="main-app" class="hidden">
+        <!-- NỘI DUNG APP CỦA BẠN (ĐÃ TẠO TRƯỚC ĐÓ) NẰM Ở ĐÂY -->
+        <!-- THANH ĐIỀU HƯỚNG CHUNG -->
+        <nav class="bg-white shadow-md sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center">
+                        <a href="#" data-page="home" class="flex-shrink-0 text-blue-600 font-bold text-xl flex items-center nav-link">
+                            <i data-lucide="truck" class="h-8 w-8 mr-2"></i>
+                            <span>3I Express</span>
+                        </a>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="ml-10 flex items-baseline space-x-4">
+                            <a href="#" class="nav-link active px-3 py-2 rounded-md text-sm font-medium" data-page="home">Trang chủ</a>
+                            <a href="#" class="nav-link px-3 py-2 rounded-md text-sm font-medium" data-page="business">Doanh nghiệp</a>
+                            <a href="#" class="nav-link px-3 py-2 rounded-md text-sm font-medium" data-page="driver">Tài xế</a>
+                            <a href="#" class="nav-link px-3 py-2 rounded-md text-sm font-medium" data-page="warehouse">Kho</a>
+                            <a href="#" class="nav-link px-3 py-2 rounded-md text-sm font-medium" data-page="admin">Admin</a>
+                        </div>
+                    </div>
+                    <div class="hidden md:block">
+                         <a href="#" class="nav-link px-3 py-2 rounded-md text-sm font-medium border border-gray-300" data-page="login">Đăng nhập</a>
+                    </div>
+                    <div class="-mr-2 flex md:hidden">
+                        <button id="mobile-menu-button" type="button" class="bg-gray-100 inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-white hover:bg-blue-500 focus:outline-none">
+                            <span class="sr-only">Open main menu</span>
+                            <i data-lucide="menu" class="h-6 w-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Menu mobile -->
+            <div class="md:hidden hidden" id="mobile-menu">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                    <a href="#" class="nav-link active block px-3 py-2 rounded-md text-base font-medium" data-page="home">Trang chủ</a>
+                    <a href="#" class="nav-link block px-3 py-2 rounded-md text-base font-medium" data-page="business">Doanh nghiệp</a>
+                    <a href="#" class="nav-link block px-3 py-2 rounded-md text-base font-medium" data-page="driver">Tài xế</a>
+                    <a href="#" class="nav-link block px-3 py-2 rounded-md text-base font-medium" data-page="warehouse">Kho</a>
+                    <a href="#" class="nav-link block px-3 py-2 rounded-md text-base font-medium" data-page="admin">Admin</a>
+                    <a href="#" class="nav-link block px-3 py-2 rounded-md text-base font-medium" data-page="login">Đăng nhập</a>
+                </div>
+            </div>
+        </nav>
+        <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <!-- TOÀN BỘ CÁC TRANG CỦA APP CHÍNH SẼ NẰM Ở ĐÂY -->
+        </main>
+    </div>
+    
+    <!-- Modal Chi tiết Đơn hàng -->
+    <div id="order-details-modal" class="modal-backdrop">
+        <!-- NỘI DUNG MODAL CỦA BẠN -->
+    </div>
+
+    <!-- Modal Chi tiết về 3I Express -->
+    <div id="details-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Về 3I Express</h2>
+                <button id="close-details-modal" class="text-gray-500 hover:text-gray-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="overflow-y-auto max-h-[70vh] pr-4">
+                <div class="text-slate-700 space-y-6 leading-relaxed">
+                    <div class="border-l-4 border-blue-500 pl-4 mb-6">
+                        <h3 class="text-xl font-bold text-blue-600 mb-2">3I Express: Định Hình Giải Pháp Vận Chuyển Thông Minh</h3>
+                        <p class="text-gray-600 italic">Trang web của 3I Express giới thiệu một tầm nhìn hiện đại và công nghệ hóa cho ngành logistics, tự định vị mình là một "Giải pháp vận chuyển thông minh". Điểm nhấn này cho thấy mục tiêu của công ty không chỉ là vận chuyển hàng hóa đơn thuần mà còn là tối ưu hóa toàn bộ quy trình thông qua một nền tảng ứng dụng chuyên biệt.</p>
+                    </div>
+
+                    <section class="bg-gradient-to-r from-blue-50 to-sky-50 p-6 rounded-lg">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                            <i data-lucide="wifi" class="w-5 h-5 mr-2 text-blue-500"></i>
+                            Nền Tảng Hiện Đại, Kết Nối Liền Mạch
+                        </h4>
+                        <p class="mb-3 text-slate-700">Ngay từ đầu, 3I Express đã nhấn mạnh vai trò của công nghệ:</p>
+                        <ul class="space-y-3 ml-6">
+                            <li class="flex items-start">
+                                <i data-lucide="check-circle" class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-slate-800">Sứ mệnh:</strong> "Ứng dụng của chúng tôi mang đến giải pháp vận chuyển hàng hóa hiện đại." Điều này ngụ ý việc tích hợp các tính năng như theo dõi thời gian thực, đặt đơn trực tuyến và quản lý đơn hàng tự động.
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <i data-lucide="check-circle" class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-slate-800">Mục tiêu kết nối:</strong> Bằng cách "kết nối người gửi và người nhận một cách dễ dàng", 3I Express đóng vai trò là cầu nối trung gian, đơn giản hóa các tương tác và loại bỏ những rào cản phức tạp thường thấy trong logistics truyền thống.
+                                </div>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                            <i data-lucide="shield-check" class="w-5 h-5 mr-2 text-green-500"></i>
+                            Cam Kết Cốt Lõi: An Toàn và Tốc Độ
+                        </h4>
+                        <p class="mb-3 text-slate-700">Phần trọng tâm của trang làm nổi bật lời hứa thương hiệu, được minh họa bằng hình ảnh một đội ngũ chuyên nghiệp đang cẩn thận xếp dỡ hàng hóa lên xe vận chuyển.</p>
+                        <div class="space-y-3 ml-6">
+                            <div class="flex items-start">
+                                <i data-lucide="target" class="w-5 h-5 mr-2 text-blue-500 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-slate-800">Tiêu đề cam kết:</strong> "Vận chuyển an toàn và nhanh chóng". Đây là hai yếu tố then chốt mà bất kỳ khách hàng nào cũng tìm kiếm.
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i data-lucide="lock" class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-slate-800">Lời đảm bảo:</strong> Công ty cam kết rõ ràng: "Chúng tôi đảm bảo hàng hóa được vận chuyển an toàn và đúng thời gian." Lời hứa này giải quyết trực tiếp nỗi lo lớn nhất của khách hàng về tình trạng hàng hóa và thời gian giao nhận.
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i data-lucide="mouse-pointer-click" class="w-5 h-5 mr-2 text-purple-500 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-slate-800">Kêu gọi hành động (Call-to-Action):</strong> Các nút "Bắt đầu" và "Chi tiết" được thiết kế rõ ràng, mời gọi người dùng tìm hiểu sâu hơn về dịch vụ hoặc bắt đầu sử dụng ngay lập tức.
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-lg">
+                        <h4 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                            <i data-lucide="smile" class="w-5 h-5 mr-2 text-purple-500"></i>
+                            Trải Nghiệm Người Dùng Thân Thiện
+                        </h4>
+                        <p class="mb-3 text-slate-700">Bố cục tổng thể của trang web (giao diện người dùng - UI) cũng phản ánh sự chuyên nghiệp:</p>
+                        <div class="space-y-3 ml-6">
+                            <div class="flex items-start">
+                                <i data-lucide="palette" class="w-5 h-5 mr-2 text-pink-500 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-slate-800">Thiết kế:</strong> Giao diện sạch sẽ, thoáng đãng với tông màu xanh dương chủ đạo, tạo cảm giác tin cậy và công nghệ.
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i data-lucide="navigation" class="w-5 h-5 mr-2 text-blue-500 flex-shrink-0 mt-0.5"></i>
+                                <div>
+                                    <strong class="text-slate-800">Điều hướng:</strong> Thanh menu (navigation bar) được tổ chức logic với các mục thiết yếu như "Trang chủ", "Tính năng", "Dịch vụ", và "Về chúng tôi", giúp người dùng dễ dàng tìm thấy thông tin họ cần. Nút "Đăng nhập" nổi bật ở góc phải, phục vụ cho khách hàng hiện tại.
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="bg-gradient-to-r from-slate-100 to-slate-200 p-6 rounded-lg mt-6 text-center">
+                        <p class="text-slate-800 font-medium italic">
+                            Nhìn chung, 3I Express đang xây dựng hình ảnh một đối tác logistics đáng tin cậy, kết hợp sức mạnh của công nghệ để mang lại một dịch vụ vận chuyển không chỉ an toàn và nhanh chóng mà còn thông minh và tiện lợi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tìm hiểu thêm -->
+    <div id="learn-more-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-slate-800">Giải Pháp Gửi Hàng Qua Xe Khách</h2>
+                <button id="close-learn-more-modal" class="text-gray-500 hover:text-gray-700">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="overflow-y-auto max-h-[70vh] pr-4">
+                <div class="text-slate-700 space-y-6 leading-relaxed">
+                    <div class="bg-gradient-to-r from-blue-600 to-sky-600 text-white p-6 rounded-lg">
+                        <h3 class="text-2xl font-bold mb-2">3I Express</h3>
+                        <p class="text-lg mb-2">Kết nối mọi nẻo đường – Tối ưu mọi chi phí</p>
+                    </div>
+
+                    <p class="text-slate-700">
+                        Bạn có hàng hóa cần gửi gấp? Bạn muốn một giải pháp vận chuyển linh hoạt với chi phí hợp lý nhất? <strong class="text-blue-600">3I Express</strong> mang đến một cuộc cách mạng trong lĩnh vực gửi hàng, biến hàng ngàn chuyến xe khách đang lăn bánh mỗi ngày thành mạng lưới giao nhận cá nhân của riêng bạn.
+                    </p>
+
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                        <p class="text-slate-700 italic">
+                            Chúng tôi không chỉ là một ứng dụng; chúng tôi là cầu nối trực tiếp giữa bạn và các nhà xe uy tín trên khắp mọi miền đất nước, đảm bảo hàng hóa của bạn được vận chuyển <strong class="text-blue-600">An toàn, Nhanh chóng, và Tiết kiệm</strong>.
+                        </p>
+                    </div>
+
+                    <section class="bg-gradient-to-r from-slate-50 to-blue-50 p-6 rounded-lg">
+                        <h4 class="text-xl font-bold text-slate-800 mb-6 flex items-center">
+                            <i data-lucide="help-circle" class="w-6 h-6 mr-2 text-blue-500"></i>
+                            Tại Sao Chọn Gửi Hàng Qua Xe Khách Cùng 3I Express?
+                        </h4>
+                        <p class="text-slate-700 mb-4">
+                            Chúng tôi hiểu rõ những ưu điểm độc đáo của mạng lưới xe khách và đã xây dựng một nền tảng để khai thác chúng một cách triệt để:
+                        </p>
+                    </section>
+
+                    <section class="space-y-6">
+                        <!-- Nhanh chóng -->
+                        <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg border-l-4 border-green-500">
+                            <div class="flex items-center mb-3">
+                                <div class="bg-green-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">1</div>
+                                <h5 class="text-lg font-bold text-slate-800">Nhanh Chóng Vượt Trội</h5>
+                            </div>
+                            <p class="text-slate-700 mb-3">Không giống như các dịch vụ chuyển phát truyền thống phải qua nhiều khâu trung chuyển (kho tổng, kho khu vực), hàng của bạn được gửi thẳng lên chuyến xe khách sắp khởi hành.</p>
+                            <ul class="space-y-2 ml-4">
+                                <li class="flex items-start">
+                                    <i data-lucide="zap" class="w-5 h-5 mr-2 text-yellow-500 flex-shrink-0 mt-0.5"></i>
+                                    <span><strong>Giao hàng hỏa tốc trong ngày:</strong> Với các tuyến đường ngắn và trung bình (dưới 400km), hàng hóa của bạn có thể được gửi đi vào buổi sáng và nhận được ngay trong buổi chiều.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i data-lucide="clock" class="w-5 h-5 mr-2 text-blue-500 flex-shrink-0 mt-0.5"></i>
+                                    <span><strong>Tần suất liên tục:</strong> Hàng trăm chuyến xe khởi hành mỗi ngày trên các tuyến trọng điểm. Bạn không bao giờ phải chờ đợi "đến giờ lấy hàng" của bưu cục.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Tiết kiệm -->
+                        <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-lg border-l-4 border-purple-500">
+                            <div class="flex items-center mb-3">
+                                <div class="bg-purple-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">2</div>
+                                <h5 class="text-lg font-bold text-slate-800">Tiết Kiệm Tối Đa</h5>
+                            </div>
+                            <p class="text-slate-700 mb-3">Đây là lợi thế cạnh tranh lớn nhất. Bằng cách tận dụng không gian trống trong hầm hàng của xe khách, chúng tôi mang đến một mức giá mà không dịch vụ nào có thể cạnh tranh.</p>
+                            <ul class="space-y-2 ml-4">
+                                <li class="flex items-start">
+                                    <i data-lucide="dollar-sign" class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5"></i>
+                                    <span><strong>Chi phí cực thấp:</strong> Bạn không cần trả tiền cho một chuyến xe tải chuyên dụng, mà chỉ trả một phần phí rất nhỏ cho không gian bạn sử dụng.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i data-lucide="eye" class="w-5 h-5 mr-2 text-blue-500 flex-shrink-0 mt-0.5"></i>
+                                    <span><strong>Minh bạch giá cả:</strong> Giá cước được hiển thị rõ ràng trên ứng dụng trước khi bạn xác nhận gửi, không phát sinh chi phí ẩn.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- An toàn -->
+                        <div class="bg-gradient-to-r from-red-50 to-orange-50 p-6 rounded-lg border-l-4 border-red-500">
+                            <div class="flex items-center mb-3">
+                                <div class="bg-red-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-3">3</div>
+                                <h5 class="text-lg font-bold text-slate-800">An Toàn và Đảm Bảo</h5>
+                            </div>
+                            <p class="text-slate-700 mb-3">Chúng tôi phá vỡ quan niệm "gửi hàng xe khách là may rủi". 3I Express chuẩn hóa quy trình để đảm bảo an toàn tuyệt đối cho gói hàng của bạn.</p>
+                            <ul class="space-y-2 ml-4">
+                                <li class="flex items-start">
+                                    <i data-lucide="shield-check" class="w-5 h-5 mr-2 text-green-500 flex-shrink-0 mt-0.5"></i>
+                                    <span><strong>Đối tác tin cậy:</strong> Chúng tôi chỉ hợp tác với các nhà xe lớn, có uy tín và quy trình vận hành chuyên nghiệp.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i data-lucide="file-check" class="w-5 h-5 mr-2 text-blue-500 flex-shrink-0 mt-0.5"></i>
+                                    <span><strong>Ký gửi rõ ràng:</strong> Mọi gói hàng đều được tạo mã vận đơn điện tử trên ứng dụng, có xác nhận của cả người gửi và nhà xe.</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i data-lucide="package" class="w-5 h-5 mr-2 text-purple-500 flex-shrink-0 mt-0.5"></i>
+                                    <span><strong>Bảo quản cẩn thận:</strong> Hàng hóa của bạn được xếp dỡ và bảo quản trong hầm hàng, đối xử cẩn thận như hành lý của hành khách.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="bg-gradient-to-r from-amber-50 to-yellow-50 p-6 rounded-lg mt-6">
+                        <h4 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                            <i data-lucide="layers" class="w-6 h-6 mr-2 text-amber-500"></i>
+                            Quy Trình Hoạt Động Đơn Giản Chỉ Với 4 Bước
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded-lg border border-amber-200">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-2 text-sm">1</span>
+                                    <h5 class="font-bold text-slate-800">Tạo Đơn Hàng</h5>
+                                </div>
+                                <p class="text-sm text-slate-600">Mở ứng dụng 3I Express, nhập thông tin người nhận, người gửi và chi tiết gói hàng.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg border border-amber-200">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-2 text-sm">2</span>
+                                    <h5 class="font-bold text-slate-800">Chọn Chuyến Xe</h5>
+                                </div>
+                                <p class="text-sm text-slate-600">Hệ thống sẽ hiển thị các chuyến xe phù hợp để bạn lựa chọn theo tuyến đường và thời gian.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg border border-amber-200">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-2 text-sm">3</span>
+                                    <h5 class="font-bold text-slate-800">Gửi Hàng</h5>
+                                </div>
+                                <p class="text-sm text-slate-600">Mang gói hàng cùng mã đơn ra bến xe, nhân viên sẽ quét mã để xác nhận nhận hàng.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg border border-amber-200">
+                                <div class="flex items-center mb-2">
+                                    <span class="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-2 text-sm">4</span>
+                                    <h5 class="font-bold text-slate-800">Nhận Hàng</h5>
+                                </div>
+                                <p class="text-sm text-slate-600">Người nhận sẽ nhận thông báo khi xe sắp đến và ra bến xe để nhận hàng nhanh chóng.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="bg-gradient-to-r from-blue-600 to-sky-600 text-white p-6 rounded-lg text-center">
+                        <p class="text-lg font-medium">
+                            Sẵn sàng trải nghiệm một hình thức vận chuyển thông minh và hiệu quả?
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script>
+        // Khởi tạo Lucide Icons
+        lucide.createIcons();
+        
+        // Tạo hiệu ứng particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random size
+                const size = Math.random() * 4 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                
+                // Random position
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                // Random animation delay
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Scroll animations
+        function handleScrollAnimations() {
+            const elements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+        
+        // Smooth scrolling for navigation links
+        function initSmoothScrolling() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        }
+        
+        // Parallax effect for hero section
+        function initParallax() {
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const hero = document.getElementById('hero');
+                if (hero) {
+                    hero.style.transform = `translateY(${scrolled * 0.5}px)`;
+                }
+            });
+        }
+        
+        // Counter animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 2000; // 2 seconds
+                const increment = target / (duration / 16); // 60fps
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = Math.floor(current) + '%';
+                }, 16);
+            });
+        }
+        
+        // Initialize all effects
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            initSmoothScrolling();
+            initParallax();
+            
+            // Initial check for scroll animations
+            handleScrollAnimations();
+            
+            // Add scroll listener for animations
+            window.addEventListener('scroll', handleScrollAnimations);
+            
+            // Add hover effects to cards
+            document.querySelectorAll('.card-hover').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+            
+            // Initialize counter animation when achievements section is visible
+            const achievementsSection = document.getElementById('achievements');
+            if (achievementsSection) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            animateCounters();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                });
+                observer.observe(achievementsSection);
+            }
+
+            // (Đã xoá danh sách tĩnh Thaco Mobile; sẽ lấy dữ liệu từ module Phương tiện)
+
+            // Modal Chi tiết - Open and close handlers
+            const detailsBtn = document.getElementById('details-btn');
+            const detailsModal = document.getElementById('details-modal');
+            const closeDetailsModal = document.getElementById('close-details-modal');
+
+            if (detailsBtn && detailsModal) {
+                // Open modal
+                detailsBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    detailsModal.classList.add('show');
+                    lucide.createIcons(); // Recreate icons for modal content
+                });
+
+                // Close modal with close button
+                if (closeDetailsModal) {
+                    closeDetailsModal.addEventListener('click', () => {
+                        detailsModal.classList.remove('show');
+                    });
+                }
+
+                // Close modal when clicking outside
+                detailsModal.addEventListener('click', (e) => {
+                    if (e.target === detailsModal) {
+                        detailsModal.classList.remove('show');
+                    }
+                });
+
+                // Close modal with ESC key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && detailsModal.classList.contains('show')) {
+                        detailsModal.classList.remove('show');
+                    }
+                });
+            }
+
+            // Modal Tìm hiểu thêm - Open and close handlers
+            const learnMoreBtn = document.getElementById('learn-more-btn');
+            const learnMoreModal = document.getElementById('learn-more-modal');
+            const closeLearnMoreModal = document.getElementById('close-learn-more-modal');
+
+            if (learnMoreBtn && learnMoreModal) {
+                // Open modal
+                learnMoreBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    learnMoreModal.classList.add('show');
+                    lucide.createIcons(); // Recreate icons for modal content
+                });
+
+                // Close modal with close button
+                if (closeLearnMoreModal) {
+                    closeLearnMoreModal.addEventListener('click', () => {
+                        learnMoreModal.classList.remove('show');
+                    });
+                }
+
+                // Close modal when clicking outside
+                learnMoreModal.addEventListener('click', (e) => {
+                    if (e.target === learnMoreModal) {
+                        learnMoreModal.classList.remove('show');
+                    }
+                });
+
+                // Close modal with ESC key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && learnMoreModal.classList.contains('show')) {
+                        learnMoreModal.classList.remove('show');
+                    }
+                });
+            }
+        });
+        
+        // --- LOGIC CHUYỂN TỪ LANDING PAGE SANG APP ---
+        const landingPage = document.getElementById('landing-page');
+        const mainApp = document.getElementById('main-app');
+        const landingLoginBtn = document.getElementById('landing-login-btn');
+        window.isLoginProcessing = false;
+
+        // Helper: show toast
+        function showToast(message, type = 'loading') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'success' ? 'toast-success' : type === 'error' ? 'toast-error' : 'toast-loading'}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            // trigger animation
+            requestAnimationFrame(() => toast.classList.add('show'));
+            return () => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            };
+        }
+
+        // Helper: redirect to Log&Sign with loading overlay
+        function redirectToLoginPage() {
+            const loadingOverlay = document.getElementById('loading-overlay');
+            if (loadingOverlay) {
+                loadingOverlay.classList.add('show');
+            }
+            // Redirect after a short delay to show loading
+            setTimeout(() => {
+                window.location.href = 'Log&Sign.html';
+            }, 1200);
+        }
+
+        // Enhance login button with loading effect
+        landingLoginBtn.addEventListener('click', (e) => {
+            if (window.isLoginProcessing) return;
+            e.preventDefault();
+            redirectToLoginPage();
+        });
+
+        // Button "Bắt đầu" event handlers
+        const startBtn1 = document.getElementById('start-btn-1');
+        const startBtn2 = document.getElementById('start-btn-2');
+
+        if (startBtn1) {
+            startBtn1.addEventListener('click', (e) => {
+                e.preventDefault();
+                redirectToLoginPage();
+            });
+        }
+
+        if (startBtn2) {
+            startBtn2.addEventListener('click', (e) => {
+                e.preventDefault();
+                redirectToLoginPage();
+            });
+        }
+
+        // --- TOÀN BỘ SCRIPT CỦA APP CHÍNH NẰM Ở ĐÂY ---
+        // Do tách file, bạn cần đảm bảo script này được thực thi sau khi main-app hiển thị
+        // (Trong ví dụ này, tôi sẽ gói nó trong một hàm để gọi sau)
+        function initializeMainApp() {
+            const provinces = [ "Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Hải Phòng", "Cần Thơ", "An Giang", "Bà Rịa - Vũng Tàu", "Bắc Giang", "Bắc Kạn", "Bạc Liêu", "Bắc Ninh", "Bến Tre", "Bình Định", "Bình Dương", "Bình Phước", "Bình Thuận", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Đắk Nông", "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Giang", "Hà Nam", "Hà Tĩnh", "Hải Dương", "Hậu Giang", "Hòa Bình", "Hưng Yên", "Khánh Hòa", "Kiên Giang", "Kon Tum", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Long An", "Nam Định", "Nghệ An", "Ninh Bình", "Ninh Thuận", "Phú Thọ", "Phú Yên", "Quảng Bình", "Quảng Nam", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sóc Trăng", "Sơn La", "Tây Ninh", "Thái Bình", "Thái Nguyên", "Thanh Hóa", "Thừa Thiên Huế", "Tiền Giang", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái" ];
+            // ... (toàn bộ script của app chính) ...
+            
+            function navigateTo(pageId) {
+                 if (pageId === 'admin' && !isAdminLoggedIn) {
+                    showToast('Vui lòng đăng nhập với tư cách quản trị viên.', 'error');
+                    pageId = 'login';
+                }
+                // ... (phần còn lại của hàm navigateTo)
+            }
+
+             // Khởi tạo App
+            renderOrderTable();
+            populateProvinces();
+            navigateTo('home'); // hoặc 'login' tùy bạn muốn
+        }
+
+    </script>
+
+</body>
+</html>
+

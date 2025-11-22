@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xuất Dữ Liệu Firebase - 3I Express</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS để xuất Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVmcBZozawgkE-iAYsHLswc_0Lr-J-XWk",
+            authDomain: "httt-10da1.firebaseapp.com",
+            projectId: "httt-10da1",
+            storageBucket: "httt-10da1.firebasestorage.app",
+            messagingSenderId: "487693876457",
+            appId: "1:487693876457:web:44e97ff764bb8f97010478"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Hàm format ngày tháng
+        function formatDate(timestamp) {
+            if (!timestamp) return "";
+            // Xử lý Firestore Timestamp
+            if (timestamp.seconds) {
+                return new Date(timestamp.seconds * 1000).toLocaleString('vi-VN');
+            }
+            // Xử lý Date object hoặc string
+            return new Date(timestamp).toLocaleString('vi-VN');
+        }
+
+        // Hàm xuất dữ liệu Excel
+        async function exportData(collectionName, filename) {
+            const btn = document.getElementById(`btn-${collectionName}`);
+            const statusDiv = document.getElementById('status');
+            const originalText = btn.textContent;
+
+            try {
+                btn.disabled = true;
+                btn.textContent = "Đang tải dữ liệu...";
+                statusDiv.innerHTML = `<p class="text-blue-600">Đang lấy dữ liệu từ collection <b>${collectionName}</b>...</p>`;
+
+                const querySnapshot = await getDocs(collection(db, collectionName));
+
+                if (querySnapshot.empty) {
+                    statusDiv.innerHTML += `<p class="text-yellow-600">⚠️ Không có dữ liệu trong ${collectionName}.</p>`;
+                    return;
+                }
+
+                const data = [];
+                querySnapshot.forEach((doc) => {
+                    const item = doc.data();
+                    // Làm phẳng dữ liệu và format lại cho đẹp
+                    const formattedItem = { ...item };
+
+                    // Thêm ID vào data
+                    formattedItem._id = doc.id;
+
+                    // Format các trường ngày tháng phổ biến
+                    if (formattedItem.createdAt) formattedItem.createdAt = formatDate(formattedItem.createdAt);
+                    if (formattedItem.updatedAt) formattedItem.updatedAt = formatDate(formattedItem.updatedAt);
+                    if (formattedItem.deliveredAt) formattedItem.deliveredAt = formatDate(formattedItem.deliveredAt);
+
+                    data.push(formattedItem);
+                });
+
+                statusDiv.innerHTML += `<p class="text-blue-600">Đang tạo file Excel (${data.length} bản ghi)...</p>`;
+
+                // Tạo Workbook và Worksheet
+                const ws = XLSX.utils.json_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, collectionName);
+
+                // Xuất file
+                XLSX.writeFile(wb, `${filename}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+
+                statusDiv.innerHTML += `<p class="text-green-600 font-bold">✅ Đã tải xuống: ${filename}.xlsx</p>`;
+
+            } catch (error) {
+                console.error(error);
+                statusDiv.innerHTML += `<p class="text-red-600 font-bold">❌ Lỗi: ${error.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        // Hàm xuất dữ liệu JSON
+        async function exportDataJson(collectionName, filename) {
+            const btn = document.getElementById(`btn-json-${collectionName}`);
+            const statusDiv = document.getElementById('status');
+            const originalText = btn.textContent;
+
+            try {
+                btn.disabled = true;
+                btn.textContent = "Đang tải JSON...";
+                statusDiv.innerHTML = `<p class="text-blue-600">Đang lấy dữ liệu JSON từ <b>${collectionName}</b>...</p>`;
+
+                const querySnapshot = await getDocs(collection(db, collectionName));
+
+                if (querySnapshot.empty) {
+                    statusDiv.innerHTML += `<p class="text-yellow-600">⚠️ Không có dữ liệu trong ${collectionName}.</p>`;
+                    return;
+                }
+
+                const data = [];
+                querySnapshot.forEach((doc) => {
+                    // Giữ nguyên định dạng gốc của Firestore data để dùng cho JS
+                    data.push({
+                        _id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                statusDiv.innerHTML += `<p class="text-blue-600">Đang tạo file JSON (${data.length} bản ghi)...</p>`;
+
+                // Tạo file JSON
+                const jsonString = JSON.stringify(data, null, 2);
+                const blob = new Blob([jsonString], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${filename}_${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                statusDiv.innerHTML += `<p class="text-green-600 font-bold">✅ Đã tải xuống: ${filename}.json</p>`;
+
+            } catch (error) {
+                console.error(error);
+                statusDiv.innerHTML += `<p class="text-red-600 font-bold">❌ Lỗi: ${error.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        // Gán hàm vào window
+        window.exportOrders = () => exportData('orders', 'Danh_Sach_Don_Hang');
+        window.exportUsers = () => exportData('users', 'Danh_Sach_Nguoi_Dung');
+        window.exportOrdersJson = () => exportDataJson('orders', 'Data_Don_Hang');
+        window.exportUsersJson = () => exportDataJson('users', 'Data_Nguoi_Dung');
+    </script>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-xl shadow-xl max-w-lg w-full border border-gray-100">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">Xuất Dữ Liệu Firebase</h1>
+            <p class="text-gray-500 mt-2">Tải dữ liệu từ Firestore về máy</p>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Excel Buttons -->
+            <div class="grid grid-cols-2 gap-4">
+                <button id="btn-orders" onclick="exportOrders()"
+                    class="flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Excel Orders
+                </button>
+                <button id="btn-users" onclick="exportUsers()"
+                    class="flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-all shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    Excel Users
+                </button>
+            </div>
+
+            <!-- JSON Buttons -->
+            <div class="grid grid-cols-2 gap-4">
+                <button id="btn-json-orders" onclick="exportOrdersJson()"
+                    class="flex items-center justify-center px-4 py-3 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-all shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-yellow-500" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    JSON Orders
+                </button>
+                <button id="btn-json-users" onclick="exportUsersJson()"
+                    class="flex items-center justify-center px-4 py-3 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 transition-all shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-yellow-500" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    JSON Users
+                </button>
+            </div>
+        </div>
+
+        <div id="status" class="mt-8 p-4 bg-gray-50 rounded-lg border border-gray-200 min-h-[60px] text-sm space-y-2">
+            <p class="text-gray-400 italic text-center">Trạng thái sẽ hiển thị ở đây...</p>
+        </div>
+    </div>
+</body>
+
+</html>

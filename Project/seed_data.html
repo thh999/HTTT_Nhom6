@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nạp Dữ Liệu Mẫu - 3I Express</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebase config (Lấy từ dự án của bạn)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVmcBZozawgkE-iAYsHLswc_0Lr-J-XWk",
+            authDomain: "httt-10da1.firebaseapp.com",
+            projectId: "httt-10da1",
+            storageBucket: "httt-10da1.firebasestorage.app",
+            messagingSenderId: "487693876457",
+            appId: "1:487693876457:web:44e97ff764bb8f97010478"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Dữ liệu mẫu (Copy từ mock_data.json)
+        const mockData = {
+            "users": [
+                {
+                    "uid": "user_customer_001",
+                    "email": "nguyenvana@example.com",
+                    "fullName": "Nguyễn Văn A",
+                    "role": "customer",
+                    "phone": "0901234567",
+                    "address": "123 Đường Lê Lợi, Quận 1, TP.HCM"
+                },
+                {
+                    "uid": "user_customer_002",
+                    "email": "tranthib@example.com",
+                    "fullName": "Trần Thị B",
+                    "role": "customer",
+                    "phone": "0909876543",
+                    "address": "456 Đường Nguyễn Huệ, Quận 1, TP.HCM"
+                },
+                {
+                    "uid": "user_driver_longhaul_001",
+                    "email": "taixe_longhaul_1@example.com",
+                    "fullName": "Lê Văn C (Tài xế đường dài)",
+                    "role": "driver_longhaul",
+                    "phone": "0912345678",
+                    "license": "FC-123456",
+                    "vehiclePlate": "51C-999.99"
+                },
+                {
+                    "uid": "user_driver_shuttle_001",
+                    "email": "taixe_shuttle_1@example.com",
+                    "fullName": "Phạm Văn D (Tài xế trung chuyển)",
+                    "role": "driver_shuttle",
+                    "phone": "0987654321",
+                    "license": "C-654321",
+                    "vehiclePlate": "59D-111.11"
+                },
+                {
+                    "uid": "user_admin_001",
+                    "email": "admin@3iexpress.com",
+                    "fullName": "Quản Trị Viên",
+                    "role": "admin"
+                },
+                {
+                    "uid": "user_support_001",
+                    "email": "support@3iexpress.com",
+                    "fullName": "Nhân Viên Hỗ Trợ",
+                    "role": "support"
+                }
+            ],
+            "orders": [
+                {
+                    "id": "order_001",
+                    "trackingNumber": "3I-10001",
+                    "senderName": "Nguyễn Văn A",
+                    "senderPhone": "0901234567",
+                    "senderAddress": "123 Đường Lê Lợi, Quận 1, TP.HCM",
+                    "senderProvince": "Hồ Chí Minh",
+                    "receiverName": "Trần Văn X",
+                    "receiverPhone": "0911223344",
+                    "receiverAddress": "789 Đường Trần Phú, Đà Nẵng",
+                    "receiverProvince": "Đà Nẵng",
+                    "status": "pending",
+                    "fee": 150000,
+                    "weight": 5,
+                    "packageType": "Thực phẩm",
+                    "customerId": "user_customer_001",
+                    "createdAt": new Date("2023-10-25T08:00:00Z")
+                },
+                {
+                    "id": "order_002",
+                    "trackingNumber": "3I-10002",
+                    "senderName": "Trần Thị B",
+                    "senderPhone": "0909876543",
+                    "senderAddress": "456 Đường Nguyễn Huệ, Quận 1, TP.HCM",
+                    "senderProvince": "Hồ Chí Minh",
+                    "receiverName": "Lê Thị Y",
+                    "receiverPhone": "0933445566",
+                    "receiverAddress": "101 Đường Láng, Hà Nội",
+                    "receiverProvince": "Hà Nội",
+                    "status": "accepted",
+                    "fee": 250000,
+                    "weight": 12,
+                    "packageType": "Hàng điện tử",
+                    "customerId": "user_customer_002",
+                    "driverId": "user_driver_longhaul_001",
+                    "createdAt": new Date("2023-10-26T09:30:00Z")
+                },
+                {
+                    "id": "order_003",
+                    "trackingNumber": "3I-10003",
+                    "senderName": "Công ty ABC",
+                    "senderPhone": "02838383838",
+                    "senderAddress": "KCN Tân Bình, TP.HCM",
+                    "senderProvince": "Hồ Chí Minh",
+                    "receiverName": "Đại lý XYZ",
+                    "receiverPhone": "02439393939",
+                    "receiverAddress": "KCN Bắc Thăng Long, Hà Nội",
+                    "receiverProvince": "Hà Nội",
+                    "status": "in_transit",
+                    "fee": 5000000,
+                    "weight": 500,
+                    "packageType": "Hàng công nghiệp",
+                    "customerId": "user_customer_001",
+                    "driverId": "user_driver_longhaul_001",
+                    "createdAt": new Date("2023-10-27T14:00:00Z")
+                },
+                {
+                    "id": "order_004",
+                    "trackingNumber": "3I-10004",
+                    "senderName": "Nguyễn Văn A",
+                    "senderPhone": "0901234567",
+                    "senderAddress": "123 Đường Lê Lợi, Quận 1, TP.HCM",
+                    "senderProvince": "Hồ Chí Minh",
+                    "receiverName": "Phạm Văn Z",
+                    "receiverPhone": "0977889900",
+                    "receiverAddress": "12 Đường 3/2, Cần Thơ",
+                    "receiverProvince": "Cần Thơ",
+                    "status": "delivered",
+                    "fee": 120000,
+                    "weight": 3,
+                    "packageType": "Bưu phẩm",
+                    "customerId": "user_customer_001",
+                    "driverId": "user_driver_shuttle_001",
+                    "createdAt": new Date("2023-10-20T10:00:00Z"),
+                    "deliveredAt": new Date("2023-10-22T16:00:00Z")
+                }
+            ]
+        };
+
+        async function importData() {
+            const statusDiv = document.getElementById('status');
+            const btn = document.getElementById('import-btn');
+
+            try {
+                btn.disabled = true;
+                btn.textContent = "Đang xử lý...";
+                statusDiv.innerHTML = '<p class="text-blue-600">Đang kết nối Firestore...</p>';
+
+                const batch = writeBatch(db);
+                let count = 0;
+
+                // Import Users
+                statusDiv.innerHTML += '<p class="text-blue-600">Đang chuẩn bị dữ liệu Users...</p>';
+                for (const user of mockData.users) {
+                    const userRef = doc(db, "users", user.uid);
+                    batch.set(userRef, {
+                        ...user,
+                        createdAt: new Date()
+                    });
+                    count++;
+                }
+
+                // Import Orders
+                statusDiv.innerHTML += '<p class="text-blue-600">Đang chuẩn bị dữ liệu Orders...</p>';
+                for (const order of mockData.orders) {
+                    const orderRef = doc(db, "orders", order.id);
+                    batch.set(orderRef, order);
+                    count++;
+                }
+
+                statusDiv.innerHTML += '<p class="text-blue-600">Đang ghi vào Database (Commit Batch)...</p>';
+                await batch.commit();
+
+                statusDiv.innerHTML += `<p class="text-green-600 font-bold">✅ Thành công! Đã import ${count} bản ghi.</p>`;
+                statusDiv.innerHTML += `<p class="text-gray-600 mt-2">Lưu ý: Các User này chỉ tồn tại trong Firestore. Để đăng nhập, bạn cần tạo tài khoản trong Authentication với Email tương ứng, hoặc sửa UID trong Firestore khớp với tài khoản thật của bạn.</p>`;
+
+            } catch (error) {
+                console.error(error);
+                statusDiv.innerHTML += `<p class="text-red-600 font-bold">❌ Lỗi: ${error.message}</p>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Nhập Dữ Liệu Lại";
+            }
+        }
+
+        window.importData = importData;
+    </script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <div class="bg-white p-8 rounded-lg shadow-lg max-w-md w-full">
+        <h1 class="text-2xl font-bold text-center text-blue-600 mb-6">Import Dữ Liệu Mẫu</h1>
+        <p class="text-gray-600 mb-6 text-center">
+            Nhấn nút bên dưới để nạp dữ liệu mẫu (Users & Orders) vào Firebase Firestore của dự án <b>3I Express</b>.
+        </p>
+
+        <div class="flex justify-center mb-6">
+            <button id="import-btn" onclick="importData()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full transition duration-300 shadow-md transform hover:scale-105">
+                Nhập Dữ Liệu Ngay
+            </button>
+        </div>
+
+        <div id="status" class="space-y-2 text-sm border-t pt-4">
+            <!-- Status logs will appear here -->
+        </div>
+    </div>
+</body>
+
+</html>

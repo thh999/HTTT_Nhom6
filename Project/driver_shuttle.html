@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Tài Xế Trung Chuyển - 3I Express (Side Nav)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, query, where, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVmcBZozawgkE-iAYsHLswc_0Lr-J-XWk",
+            authDomain: "httt-10da1.firebaseapp.com",
+            projectId: "httt-10da1",
+            storageBucket: "httt-10da1.firebasestorage.app",
+            messagingSenderId: "487693876457",
+            appId: "1:487693876457:web:44e97ff764bb8f97010478"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Function to load user data and update UI
+        async function loadUserData() {
+            console.log('🔄 Bắt đầu load user data...');
+            return new Promise((resolve) => {
+                const unsubscribe = onAuthStateChanged(auth, async (user) => {
+                    unsubscribe(); // Ngừng lắng nghe ngay lập tức
+
+                    if (user) {
+                        console.log('✅ User đã đăng nhập:', user.email);
+                        try {
+                            // Get user data from Firestore
+                            const userDocRef = doc(db, 'users', user.uid);
+                            const userDocSnap = await getDoc(userDocRef);
+
+                            if (userDocSnap.exists()) {
+                                const userData = userDocSnap.data();
+                                console.log('📋 User data từ Firestore:', userData);
+
+                                const fullName = userData.fullName || userData.name || 'Tài Xế';
+                                const email = user.email || userData.email || 'Chưa có email';
+                                const phone = userData.phone || userData.phoneNumber || '';
+                                const license = userData.license || userData.driverLicense || '';
+                                const address = userData.address || '';
+
+                                console.log('👤 Tên người dùng:', fullName);
+                                console.log('📧 Email:', email);
+                                console.log('📱 Số điện thoại:', phone);
+
+                                // Đợi một chút để đảm bảo DOM đã load
+                                setTimeout(() => {
+                                    // Update splash screen name
+                                    const splashDriverName = document.getElementById('splash-driver-name');
+                                    if (splashDriverName) {
+                                        splashDriverName.textContent = fullName;
+                                        console.log('✅ Đã cập nhật splash screen name:', fullName);
+                                    } else {
+                                        console.log('❌ Không tìm thấy element splash-driver-name');
+                                    }
+
+                                    // Update header name
+                                    const driverNameHeader = document.getElementById('driver-name-header');
+                                    if (driverNameHeader) {
+                                        driverNameHeader.textContent = fullName;
+                                        console.log('✅ Đã cập nhật header name:', fullName);
+                                    } else {
+                                        console.log('❌ Không tìm thấy element driver-name-header');
+                                    }
+
+                                    // Update personal info section
+                                    const infoFullName = document.getElementById('info-full-name');
+                                    if (infoFullName) {
+                                        infoFullName.textContent = fullName;
+                                        console.log('✅ Đã cập nhật personal info name:', fullName);
+                                    } else {
+                                        console.log('❌ Không tìm thấy element info-full-name');
+                                    }
+
+                                    // Update profile section
+                                    const profileName = document.getElementById('profile-name');
+                                    const profileEmail = document.getElementById('profile-email');
+                                    if (profileName) {
+                                        profileName.textContent = fullName;
+                                    }
+                                    if (profileEmail) {
+                                        profileEmail.textContent = email;
+                                    }
+
+                                    // Update email
+                                    const infoEmail = document.getElementById('info-email');
+                                    if (infoEmail) {
+                                        infoEmail.textContent = email;
+                                        console.log('✅ Đã cập nhật email:', email);
+                                    } else {
+                                        console.log('❌ Không tìm thấy element info-email');
+                                    }
+
+                                    // Update phone
+                                    const infoPhone = document.getElementById('info-phone');
+                                    if (infoPhone) {
+                                        infoPhone.textContent = phone || 'Chưa có thông tin';
+                                        console.log('✅ Đã cập nhật số điện thoại:', phone);
+                                    } else {
+                                        console.log('❌ Không tìm thấy element info-phone');
+                                    }
+
+                                    // Update license
+                                    const infoLicense = document.getElementById('info-license');
+                                    if (infoLicense) {
+                                        infoLicense.textContent = license || 'Chưa có thông tin';
+                                        console.log('✅ Đã cập nhật số bằng lái:', license);
+                                    } else {
+                                        console.log('❌ Không tìm thấy element info-license');
+                                    }
+
+                                    // Update address
+                                    const infoAddress = document.getElementById('info-address');
+                                    if (infoAddress) {
+                                        infoAddress.textContent = address || 'Chưa có thông tin';
+                                        console.log('✅ Đã cập nhật địa chỉ:', address);
+                                    } else {
+                                        console.log('❌ Không tìm thấy element info-address');
+                                    }
+
+                                    // Update statistics section
+                                    const accountEmail = document.getElementById('account-email');
+                                    if (accountEmail) {
+                                        accountEmail.textContent = email;
+                                        console.log('✅ Đã cập nhật account email:', email);
+                                    }
+
+                                    // Get current date for account created date and last login
+                                    const createdDate = userData.createdAt ? new Date(userData.createdAt.seconds * 1000).toLocaleDateString('vi-VN') : new Date().toLocaleDateString('vi-VN');
+                                    const lastLogin = new Date().toLocaleDateString('vi-VN');
+
+                                    const accountCreatedDate = document.getElementById('account-created-date');
+                                    if (accountCreatedDate) {
+                                        accountCreatedDate.textContent = createdDate;
+                                        console.log('✅ Đã cập nhật ngày tạo tài khoản:', createdDate);
+                                    }
+
+                                    const lastLoginDate = document.getElementById('last-login-date');
+                                    if (lastLoginDate) {
+                                        lastLoginDate.textContent = lastLogin;
+                                        console.log('✅ Đã cập nhật lần đăng nhập cuối:', lastLogin);
+                                    }
+                                }, 100);
+
+                                resolve(userData);
+                            } else {
+                                console.log('❌ Không tìm thấy dữ liệu người dùng trong Firestore');
+                                resolve(null);
+                            }
+                        } catch (error) {
+                            console.error('❌ Lỗi khi tải dữ liệu người dùng:', error);
+                            resolve(null);
+                        }
+                    } else {
+                        console.log('❌ Người dùng chưa đăng nhập');
+                        resolve(null);
+                    }
+                });
+            });
+        }
+
+        // Load user data when page loads
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 DOM đã load, bắt đầu load user data...');
+            await loadUserData();
+        });
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* CSS Cơ bản */
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            background-image: url('https://raw.githubusercontent.com/thh999/my-image/main/cu%E1%BB%91i.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            font-size: 16px;
+        }
+
+        /* Cấu hình Scaling Font Size */
+        .text-scale-sm * {
+            font-size: 0.875em !important;
+        }
+
+        .text-scale-md * {
+            font-size: 1em !important;
+        }
+
+        .text-scale-lg * {
+            font-size: 1.125em !important;
+        }
+
+        .text-scale-sm .text-3xl {
+            font-size: 1.8rem !important;
+        }
+
+        .text-scale-lg .text-3xl {
+            font-size: 2.2rem !important;
+        }
+
+        .fade-in {
+            opacity: 1;
+        }
+
+        .main-content-section {
+            display: none;
+        }
+
+        .main-content-section.active {
+            display: block;
+        }
+
+        .color-accent {
+            color: #0284c7;
+        }
+
+        .glass-effect {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-shadow {
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.15), 0 4px 10px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-text {
+            color: #0369a1;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 80px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 20;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-link {
+            width: 100%;
+            height: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border-radius: 12px;
+            margin: 4px 8px;
+            border-left: 4px solid transparent;
+            overflow: hidden;
+        }
+
+        .sidebar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .sidebar-link:hover::before {
+            left: 100%;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: #3b82f6;
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            border-left-color: #3b82f6;
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-link svg {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-link:hover svg {
+            transform: scale(1.1);
+        }
+
+        /* Main Container */
+        .main-container {
+            flex-grow: 1;
+            margin-left: 80px;
+            width: calc(100% - 80px);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Timeline CSS */
+        .timeline-item {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            border: 2px solid white;
+            z-index: 1;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+        }
+
+        .timeline-dot.active {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            border: 3px solid #dbeafe;
+            animation: pulse-active 1.5s infinite;
+        }
+
+        @keyframes pulse-active {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+                box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.3);
+                box-shadow: 0 4px 15px rgba(37, 99, 235, 0.5);
+            }
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 15px;
+            bottom: -5px;
+            width: 2px;
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        /* Task Card Styles */
+        .task-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .task-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .task-type-pickup {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .task-type-delivery {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .task-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-new {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-in-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Map Thumbnail */
+        .map-thumbnail {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .action-btn-primary:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .action-btn-secondary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .action-btn-secondary:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Tab Navigation */
+        .tab-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.5);
+            color: #475569;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Splash Screen */
+        #welcome-splash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        #welcome-splash.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .blue-neon-text {
+            color: #0284c7;
+        }
+
+        .blue-neon-accent {
+            color: #0369a1;
+        }
+
+        /* Floating Animation */
+        .floating-animation {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .bounce-splash {
+            animation: bounce-splash 1.5s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes bounce-splash {
+
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+            }
+
+            25% {
+                transform: translateY(-15px) scale(1.05);
+            }
+
+            50% {
+                transform: translateY(0px) scale(1);
+            }
+
+            75% {
+                transform: translateY(-10px) scale(1.02);
+            }
+        }
+
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .glow-effect:hover {
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Settings Collapsible */
+        .setting-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out, visibility 0.3s;
+            visibility: hidden;
+        }
+
+        .setting-content.open {
+            visibility: visible;
+        }
+
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+
+        /* Detail View Styles */
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: #1e293b;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen fade-in"
+    onload="lucide.createIcons(); document.body.classList.add('fade-in'); initializeDashboard();">
+
+    <div id="welcome-splash">
+        <svg data-lucide="package-search" class="h-16 w-16 blue-neon-accent mb-4 bounce-splash"></svg>
+        <h1 class="text-4xl font-bold blue-neon-text mb-2"><span data-key="welcome_text">Chào mừng</span>, <span
+                id="splash-driver-name" class="blue-neon-accent">Tài Xế</span>!</h1>
+        <p class="text-xl blue-neon-text font-medium" data-key="safe_trip_wish">Chúc bạn một ngày vận chuyển an toàn và
+            hiệu quả.</p>
+        <div class="mt-8 w-16 h-16 border-4 border-blue-300 border-t-blue-600 rounded-full animate-spin"></div>
+    </div>
+
+    <nav class="sidebar" id="sidebar-nav">
+        <div class="mb-8">
+            <svg data-lucide="package-search" class="h-8 w-8 text-white floating-animation"></svg>
+        </div>
+
+        <a href="#" data-section="dashboard" title="Dashboard" class="sidebar-link active">
+            <svg data-lucide="layout-grid" class="h-6 w-6"></svg>
+        </a>
+        <a href="#" data-section="personal-info" title="Thông tin cá nhân" class="sidebar-link">
+            <svg data-lucide="user" class="h-6 w-6"></svg>
+        </a>
+        <a href="#" data-section="support" title="Hỗ trợ" class="sidebar-link">
+            <svg data-lucide="headphones" class="h-6 w-6"></svg>
+        </a>
+        <a href="#" data-section="settings" title="Cài đặt" class="sidebar-link">
+            <svg data-lucide="settings" class="h-6 w-6"></svg>
+        </a>
+
+        <a href="Log&Sign.html" id="logout-button-sidebar" title="Đăng xuất" class="sidebar-link text-red-600 mt-auto">
+            <svg data-lucide="log-out" class="h-6 w-6"></svg>
+        </a>
+    </nav>
+
+    <div id="dashboard-content" class="flex-1 flex flex-col overflow-hidden main-container hidden">
+
+        <header class="w-full glass-effect shadow-md p-4 flex justify-between items-center sticky top-0 z-10"
+            style="background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px);">
+            <div class="flex items-center space-x-2">
+                <svg data-lucide="truck" class="h-8 w-8 text-blue-700"></svg>
+                <span class="font-bold text-xl text-gray-800">3I Express</span>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <div class="relative hidden sm:block">
+                    <input type="text" data-key-placeholder="search_task_placeholder"
+                        placeholder="Tìm kiếm công việc..."
+                        class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-64 bg-white text-gray-800 placeholder-gray-500 glow-effect">
+                    <svg data-lucide="search"
+                        class="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500"></svg>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span id="driver-name-header"
+                        class="text-gray-800 text-sm font-medium hidden md:block">Loading...</span>
+                    <img id="avatar-display" src="https://placehold.co/40x40/E2E8F0/4A5568?text=AV" alt="Avatar"
+                        class="w-10 h-10 rounded-full border-2 border-blue-500 cursor-pointer glow-effect">
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 lg:p-8">
+
+            <!-- DASHBOARD SECTION -->
+            <div id="dashboard" class="main-content-section active max-w-full mx-auto">
+                <h2 class="text-3xl font-bold text-white mb-6" data-key="dashboard_title">Trang Tổng Quan</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-1 space-y-6" id="task-progress-list">
+                        <!-- Summary Overview -->
+                        <div
+                            class="glass-effect p-4 rounded-xl shadow-lg card-shadow bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-700 glow-effect">
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center">
+                                <svg data-lucide="package" class="h-5 w-5 mr-2 text-blue-700"></svg>
+                                <span data-key="summary_title">Tóm tắt hôm nay</span>
+                            </h3>
+                            <p class="text-xl font-extrabold text-gray-800">8 công việc</p>
+                            <p class="text-sm text-gray-600 mt-1">5 lấy hàng • 3 giao hàng</p>
+                        </div>
+
+                        <!-- Current Task -->
+                        <div class="glass-effect p-4 rounded-xl shadow-md card-shadow glow-effect">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-lg font-bold text-gray-800">#3IE-A7B2C9</h3>
+                                <span
+                                    class="bg-yellow-200 text-yellow-800 text-xs font-semibold px-3 py-1 rounded-full">Đang
+                                    thực hiện</span>
+                            </div>
+                            <div class="space-y-3 border-l-2 border-blue-300 pl-4">
+                                <p class="text-sm text-gray-700 font-medium">Lấy hàng tại nhà</p>
+                                <p class="text-sm text-gray-700 font-medium bg-blue-100/50 rounded-lg p-2">(Hiện tại)
+                                </p>
+                                <p class="text-sm text-gray-500">Giao hàng tận nơi</p>
+                            </div>
+                        </div>
+
+                        <!-- Next Task -->
+                        <div class="glass-effect p-4 rounded-xl shadow-md card-shadow glow-effect">
+                            <h3 class="text-lg font-bold text-gray-800 mb-3">#3IE-B8C3D0</h3>
+                            <div class="flex space-x-2 mb-3">
+                                <span
+                                    class="bg-green-200 text-green-800 text-xs font-semibold px-3 py-1 rounded-full">Mới</span>
+                            </div>
+                            <p class="text-sm text-gray-700 font-medium">Giao hàng tận nơi</p>
+                            <p class="text-xs text-gray-500 mt-1">456 Lý Tự Trọng, Ninh Kiều</p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="glass-effect p-6 rounded-xl shadow-md card-shadow flex flex-col md:flex-row gap-6">
+                            <div class="md:w-2/3">
+                                <img src="https://thuexebariavungtau.vn/upload/product/cho-thue-xe-16-cho-tai-ha-noi-1-2282.jpg"
+                                    alt="Vehicle"
+                                    class="w-full h-auto rounded-lg mb-4 shadow-lg glow-effect floating-animation">
+                                <h4 class="text-lg font-semibold text-gray-800 flex items-center">
+                                    <svg data-lucide="truck" class="h-5 w-5 mr-2 text-blue-700"></svg>
+                                    Thông tin Xe
+                                </h4>
+                                <div class="grid grid-cols-2 gap-4 mt-2 text-gray-700">
+                                    <div class="p-3 bg-white/50 rounded-lg glow-effect">
+                                        <span class="font-medium text-sm text-gray-500 block">Biển số xe:</span>
+                                        <span class="font-mono font-bold text-base text-gray-800"
+                                            id="vehicle-license">51C-456.78</span>
+                                    </div>
+                                    <div class="p-3 bg-white/50 rounded-lg glow-effect">
+                                        <span class="font-medium text-sm text-gray-500 block">Loại xe:</span>
+                                        <span class="font-semibold text-base" id="vehicle-model">Ford Transit 2025
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="md:w-1/3 flex flex-col justify-between space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div
+                                        class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg text-center border border-blue-200 glow-effect">
+                                        <svg data-lucide="package" class="h-6 w-6 text-blue-700 mx-auto mb-1"></svg>
+                                        <p class="text-2xl font-bold text-gray-800" id="current-payload">8<span
+                                                class="text-base font-normal">kiện</span></p>
+                                        <p class="text-xs text-gray-600">Số lượng</p>
+                                    </div>
+                                    <div
+                                        class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg text-center border border-blue-200 glow-effect">
+                                        <svg data-lucide="map-pin" class="h-6 w-6 text-blue-700 mx-auto mb-1"></svg>
+                                        <p class="text-2xl font-bold text-gray-800" id="distance-remaining">12<span
+                                                class="text-base font-normal">km</span></p>
+                                        <p class="text-xs text-gray-600">Khoảng cách</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- All Tasks List -->
+                        <div class="glass-effect p-4 rounded-xl shadow-md card-shadow glow-effect">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                                <svg data-lucide="list" class="h-5 w-5 mr-2 text-blue-700"></svg>
+                                Tất cả công việc
+                            </h3>
+                            <div id="task-list-container" class="space-y-3">
+                                <!-- Task Cards will be dynamically inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TASK DETAIL SECTION -->
+            <div id="task-detail" class="main-content-section max-w-4xl mx-auto">
+                <button onclick="showDashboard()" class="mb-4 flex items-center text-blue-600 hover:text-blue-700">
+                    <svg data-lucide="arrow-left" class="h-5 w-5 mr-2"></svg>
+                    <span data-key="back_to_dashboard">Quay lại</span>
+                </button>
+
+                <div id="task-detail-content"></div>
+            </div>
+
+            <!-- PERSONAL INFO SECTION -->
+            <div id="personal-info" class="main-content-section max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold text-white mb-6" data-key="personal_info_title">Thông Tin Cá Nhân</h2>
+
+                <!-- Profile Section -->
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow glow-effect mb-6">
+                    <div class="flex items-center gap-6 mb-6">
+                        <div class="relative">
+                            <img id="profile-avatar" src="https://placehold.co/100x100/E2E8F0/4A5568?text=AV"
+                                alt="Profile Avatar" class="w-24 h-24 rounded-full border-4 border-blue-500 shadow-lg">
+                            <input type="file" id="avatar-uploader" class="hidden" accept="image/*">
+                            <button id="change-avatar-btn"
+                                class="absolute -bottom-2 -right-2 bg-blue-600 text-white rounded-full p-2 shadow-lg hover:bg-blue-700 transition">
+                                <svg data-lucide="camera" class="h-4 w-4"></svg>
+                            </button>
+                        </div>
+                        <div class="flex-1">
+                            <h3 id="profile-name" class="text-2xl font-bold text-gray-800 mb-2">Loading...</h3>
+                            <p id="profile-email" class="text-lg text-gray-600 mb-2">Loading...</p>
+                            <span
+                                class="inline-block bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-1 rounded-full text-sm font-semibold uppercase"
+                                data-key="shuttle_driver_role">Tài xế Trung chuyển</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-white/50 rounded-lg border-l-4 border-blue-500">
+                            <p class="text-xs font-bold text-gray-500 uppercase mb-1" data-key="full_name_label">Họ và
+                                Tên</p>
+                            <p class="text-base font-semibold text-gray-800" id="info-full-name">Loading...</p>
+                        </div>
+                        <div class="p-4 bg-white/50 rounded-lg border-l-4 border-green-500">
+                            <p class="text-xs font-bold text-gray-500 uppercase mb-1" data-key="email_label">Email</p>
+                            <p class="text-base font-semibold text-gray-800" id="info-email">Loading...</p>
+                        </div>
+                        <div class="p-4 bg-white/50 rounded-lg border-l-4 border-yellow-500">
+                            <p class="text-xs font-bold text-gray-500 uppercase mb-1" data-key="phone_label">Số điện
+                                thoại</p>
+                            <p class="text-base font-semibold text-gray-800" id="info-phone">Loading...</p>
+                        </div>
+                        <div class="p-4 bg-white/50 rounded-lg border-l-4 border-purple-500">
+                            <p class="text-xs font-bold text-gray-500 uppercase mb-1" data-key="license_label">Số bằng
+                                lái</p>
+                            <p class="text-base font-semibold text-gray-800" id="info-license">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Information -->
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow glow-effect">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center" data-key="account_info_title">
+                        <svg data-lucide="shield-check" class="h-6 w-6 mr-2 text-blue-600"></svg>
+                        Thông tin tài khoản
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="p-4 bg-white/50 rounded-lg border-l-4 border-blue-500">
+                            <p class="text-xs font-bold text-gray-500 uppercase mb-1" data-key="login_email_label">Email
+                                đăng nhập</p>
+                            <p class="text-base font-semibold text-gray-800" id="account-email">Loading...</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="p-4 bg-white/50 rounded-lg border-l-4 border-green-500">
+                                <p class="text-xs font-bold text-gray-500 uppercase mb-1"
+                                    data-key="account_created_label">Ngày tạo tài khoản</p>
+                                <p class="text-base font-semibold text-gray-800" id="account-created-date">Loading...
+                                </p>
+                            </div>
+                            <div class="p-4 bg-white/50 rounded-lg border-l-4 border-orange-500">
+                                <p class="text-xs font-bold text-gray-500 uppercase mb-1" data-key="last_login_label">
+                                    Lần đăng nhập cuối</p>
+                                <p class="text-base font-semibold text-gray-800" id="last-login-date">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-white/50 rounded-lg border-l-4 border-green-500">
+                            <p class="text-xs font-bold text-gray-500 uppercase mb-1" data-key="account_status_label">
+                                Trạng thái tài khoản</p>
+                            <p class="text-base font-semibold text-green-700" data-key="account_status_active">Hoạt động
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- SUPPORT SECTION -->
+            <div id="support" class="main-content-section max-w-6xl mx-auto">
+                <h2 class="text-3xl font-bold text-white mb-6" data-key="support_title">Trung Tâm Hỗ Trợ</h2>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <div
+                        class="glass-effect p-6 rounded-xl shadow-md card-shadow glow-effect hover:shadow-xl transition-all">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg">
+                                <svg data-lucide="phone-call" class="h-6 w-6 text-white"></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-blue-900" data-key="support_hotline">Đường Dây Nóng</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2" data-key="support_hotline_desc">Hỗ trợ khẩn cấp 24/7</p>
+                        <a href="tel:19001234"
+                            class="text-2xl font-bold text-blue-700 hover:text-blue-900 transition-colors">1900 1234</a>
+                    </div>
+
+                    <div
+                        class="glass-effect p-6 rounded-xl shadow-md card-shadow glow-effect hover:shadow-xl transition-all">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="p-3 bg-gradient-to-br from-green-500 to-green-600 rounded-lg">
+                                <svg data-lucide="message-circle" class="h-6 w-6 text-white"></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-green-900" data-key="support_chat">Chat Hỗ Trợ</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2" data-key="support_chat_desc">Trò chuyện trực tuyến</p>
+                        <button onclick="openChat()"
+                            class="text-lg font-semibold text-green-700 hover:text-green-900 transition-colors flex items-center">
+                            <svg data-lucide="arrow-right" class="h-5 w-5 mr-2"></svg>
+                            <span data-key="start_chat">Bắt đầu chat</span>
+                        </button>
+                    </div>
+
+                    <div
+                        class="glass-effect p-6 rounded-xl shadow-md card-shadow glow-effect hover:shadow-xl transition-all">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <div class="p-3 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg">
+                                <svg data-lucide="mail" class="h-6 w-6 text-white"></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-purple-900" data-key="support_email">Email Hỗ Trợ</h3>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2" data-key="support_email_desc">Phản hồi trong 24h</p>
+                        <a href="mailto:support@3iexpress.vn"
+                            class="text-base font-semibold text-purple-700 hover:text-purple-900 transition-colors break-all">support@3iexpress.vn</a>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow glow-effect mb-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <svg data-lucide="help-circle" class="h-6 w-6 mr-2 text-blue-700"></svg>
+                        <span data-key="faq_title">Câu Hỏi Thường Gặp (FAQ)</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="faq-item p-4 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors"
+                            onclick="toggleFAQ(1)">
+                            <div class="flex justify-between items-center">
+                                <p class="font-semibold text-gray-800" data-key="faq_1_q">Làm thế nào để xem chi tiết
+                                    công việc?</p>
+                                <svg data-lucide="chevron-down" class="h-5 w-5 text-gray-600 faq-arrow"></svg>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2 hidden faq-answer" data-key="faq_1_a">Nhấn vào công
+                                việc trong danh sách để xem chi tiết địa chỉ, liên hệ và thông tin gói hàng.</p>
+                        </div>
+                        <div class="faq-item p-4 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors"
+                            onclick="toggleFAQ(2)">
+                            <div class="flex justify-between items-center">
+                                <p class="font-semibold text-gray-800" data-key="faq_2_q">Tôi có thể thay đổi thứ tự
+                                    giao hàng không?</p>
+                                <svg data-lucide="chevron-down" class="h-5 w-5 text-gray-600 faq-arrow"></svg>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2 hidden faq-answer" data-key="faq_2_a">Có, bạn có thể tự
+                                do sắp xếp thứ tự giao hàng theo tuyến đường tối ưu nhất của mình.</p>
+                        </div>
+                        <div class="faq-item p-4 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition-colors"
+                            onclick="toggleFAQ(3)">
+                            <div class="flex justify-between items-center">
+                                <p class="font-semibold text-gray-800" data-key="faq_3_q">Cách tính phí và thưởng theo
+                                    công việc?</p>
+                                <svg data-lucide="chevron-down" class="h-5 w-5 text-gray-600 faq-arrow"></svg>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2 hidden faq-answer" data-key="faq_3_a">Phí được tính dựa
+                                trên số lượng công việc hoàn thành và khoảng cách. Thưởng cập nhật theo tuần.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow glow-effect">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <svg data-lucide="shield-alert" class="h-6 w-6 mr-2 text-red-600"></svg>
+                        <span data-key="emergency_title">Tình Huống Khẩn Cấp</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-red-50 border-l-4 border-red-600 rounded-lg">
+                            <h4 class="font-bold text-red-800 mb-2" data-key="emergency_medical">Y Tế & Tai Nạn</h4>
+                            <p class="text-sm text-gray-700 mb-3" data-key="emergency_medical_desc">Liên hệ ngay trong
+                                tình huống khẩn cấp về sức khỏe.</p>
+                            <div class="flex items-center space-x-2">
+                                <a href="tel:115" class="text-lg font-bold text-red-700">115</a>
+                                <span class="text-xs text-gray-600" data-key="ambulance">(Cấp cứu)</span>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-yellow-50 border-l-4 border-yellow-600 rounded-lg">
+                            <h4 class="font-bold text-yellow-800 mb-2" data-key="emergency_breakdown">Sự Cố Xe</h4>
+                            <p class="text-sm text-gray-700 mb-3" data-key="emergency_breakdown_desc">Hỗ trợ sửa chữa
+                                nhanh chóng 24/7.</p>
+                            <div class="flex items-center space-x-2">
+                                <a href="tel:19001234" class="text-lg font-bold text-yellow-700">1900 1234</a>
+                                <span class="text-xs text-gray-600" data-key="roadside">(Cứu hộ)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS SECTION -->
+            <div id="settings" class="main-content-section max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-white mb-6" data-key="settings_title">Cài Đặt Ứng Dụng</h2>
+                <div class="glass-effect p-8 rounded-xl shadow-md card-shadow space-y-6 glow-effect">
+
+                    <div class="border-b border-white/70 pb-4">
+                        <h3 class="text-xl font-semibold text-blue-900 flex justify-between items-center cursor-pointer"
+                            onclick="toggleSettings('language-settings', 'language-settings-icon')">
+                            <span data-key="language_settings_title">Ngôn Ngữ Hiển Thị</span>
+                            <svg data-lucide="chevron-down" id="language-settings-icon"
+                                class="h-6 w-6 text-blue-700 transition-transform duration-300 rotate-180"></svg>
+                        </h3>
+                        <div id="language-settings" class="mt-4 space-y-3 setting-content open">
+                            <p class="text-sm text-blue-700" data-key="language_settings_desc">Chọn ngôn ngữ bạn muốn sử
+                                dụng trên giao diện:</p>
+                            <div
+                                class="flex items-center justify-between p-3 bg-blue-100/50 rounded-lg border border-white/70 glow-effect">
+                                <p class="text-base font-medium text-blue-800"><span
+                                        data-key="current_language_label">Ngôn ngữ hiện tại:</span> <span
+                                        id="current-language">Tiếng Việt</span></p>
+
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" value="" id="language-toggle" class="sr-only peer" checked>
+                                    <div
+                                        class="w-14 h-7 bg-blue-400 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-['VN'] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-blue-400 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-700 peer-checked:after:content-['EN'] after:flex after:items-center after:justify-center after:text-xs after:text-blue-700">
+                                    </div>
+                                    <span class="ml-3 text-sm font-medium text-blue-900 hidden">EN/VN</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-b border-white/70 pb-4">
+                        <h3 class="text-xl font-semibold text-blue-900 flex justify-between items-center cursor-pointer"
+                            onclick="toggleSettings('fontsize-settings', 'fontsize-settings-icon')">
+                            <span data-key="font_size_title">Kích Cỡ Chữ</span>
+                            <svg data-lucide="chevron-down" id="fontsize-settings-icon"
+                                class="h-6 w-6 text-blue-700 transition-transform duration-300 rotate-180"></svg>
+                        </h3>
+                        <div id="fontsize-settings" class="mt-4 space-y-3 setting-content open">
+                            <p class="text-sm text-blue-700" data-key="font_size_desc">Tùy chỉnh kích cỡ chữ trên toàn
+                                bộ giao diện:</p>
+                            <div id="font-size-group" class="flex space-x-4">
+                                <button data-size="small"
+                                    class="font-size-btn text-sm px-6 py-2 rounded-full bg-white/70 text-blue-800 hover:bg-blue-500 hover:text-white transition duration-200 shadow-md glow-effect"
+                                    data-key="size_small">A Nhỏ</button>
+                                <button data-size="medium"
+                                    class="font-size-btn text-sm px-6 py-2 rounded-full bg-blue-700 text-white hover:bg-blue-800 transition duration-200 shadow-lg border border-white/70 glow-effect"
+                                    data-key="size_medium">A Vừa</button>
+                                <button data-size="large"
+                                    class="font-size-btn text-sm px-6 py-2 rounded-full bg-white/70 text-blue-800 hover:bg-blue-500 hover:text-white transition duration-200 shadow-md glow-effect"
+                                    data-key="size_large">A Lớn</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-b border-white/70 pb-4">
+                        <h3 class="text-xl font-semibold text-blue-900 flex justify-between items-center cursor-pointer"
+                            onclick="toggleSettings('notification-settings', 'notification-settings-icon')">
+                            <span data-key="notification_settings_title">Thông Báo & Âm Thanh</span>
+                            <svg data-lucide="chevron-down" id="notification-settings-icon"
+                                class="h-6 w-6 text-blue-700 transition-transform duration-300"></svg>
+                        </h3>
+                        <div id="notification-settings" class="mt-4 space-y-3 setting-content">
+                            <p class="text-sm text-blue-700" data-key="notification_settings_desc">Quản lý thông báo và
+                                cảnh báo:</p>
+                            <div class="space-y-3">
+                                <div
+                                    class="flex items-center justify-between p-3 bg-blue-100/50 rounded-lg border border-white/70 glow-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <svg data-lucide="bell" class="h-5 w-5 text-blue-700"></svg>
+                                        <span class="text-sm font-medium text-blue-800"
+                                            data-key="push_notifications">Thông báo đẩy</span>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-400 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-700">
+                                        </div>
+                                    </label>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between p-3 bg-blue-100/50 rounded-lg border border-white/70 glow-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <svg data-lucide="volume-2" class="h-5 w-5 text-blue-700"></svg>
+                                        <span class="text-sm font-medium text-blue-800" data-key="sound_alerts">Âm thanh
+                                            cảnh báo</span>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-400 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-700">
+                                        </div>
+                                    </label>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between p-3 bg-blue-100/50 rounded-lg border border-white/70 glow-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <svg data-lucide="vibrate" class="h-5 w-5 text-blue-700"></svg>
+                                        <span class="text-sm font-medium text-blue-800"
+                                            data-key="vibration_alerts">Rung</span>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-400 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-700">
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-b border-white/70 pb-4">
+                        <h3 class="text-xl font-semibold text-blue-900 flex justify-between items-center cursor-pointer"
+                            onclick="toggleSettings('privacy-settings', 'privacy-settings-icon')">
+                            <span data-key="privacy_settings_title">Bảo Mật & Quyền Riêng Tư</span>
+                            <svg data-lucide="chevron-down" id="privacy-settings-icon"
+                                class="h-6 w-6 text-blue-700 transition-transform duration-300"></svg>
+                        </h3>
+                        <div id="privacy-settings" class="mt-4 space-y-3 setting-content">
+                            <p class="text-sm text-blue-700" data-key="privacy_settings_desc">Kiểm soát quyền riêng tư
+                                và bảo mật:</p>
+                            <div class="space-y-3">
+                                <div
+                                    class="flex items-center justify-between p-3 bg-blue-100/50 rounded-lg border border-white/70 glow-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <svg data-lucide="map-pin" class="h-5 w-5 text-blue-700"></svg>
+                                        <span class="text-sm font-medium text-blue-800" data-key="location_sharing">Chia
+                                            sẻ vị trí</span>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer" checked>
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-400 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-700">
+                                        </div>
+                                    </label>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between p-3 bg-blue-100/50 rounded-lg border border-white/70 glow-effect">
+                                    <div class="flex items-center space-x-3">
+                                        <svg data-lucide="lock" class="h-5 w-5 text-blue-700"></svg>
+                                        <span class="text-sm font-medium text-blue-800" data-key="authentication">Xác
+                                            thực 2 yếu tố</span>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" class="sr-only peer">
+                                        <div
+                                            class="w-11 h-6 bg-gray-300 rounded-full peer peer-focus:ring-4 peer-focus:ring-blue-400 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-700">
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-b border-white/70 pb-4">
+                        <h3 class="text-xl font-semibold text-blue-900 flex justify-between items-center cursor-pointer"
+                            onclick="toggleSettings('data-settings', 'data-settings-icon')">
+                            <span data-key="data_settings_title">Dữ Liệu & Lưu Trữ</span>
+                            <svg data-lucide="chevron-down" id="data-settings-icon"
+                                class="h-6 w-6 text-blue-700 transition-transform duration-300"></svg>
+                        </h3>
+                        <div id="data-settings" class="mt-4 space-y-3 setting-content">
+                            <p class="text-sm text-blue-700" data-key="data_settings_desc">Quản lý bộ nhớ và dữ liệu:
+                            </p>
+                            <div class="space-y-3">
+                                <div class="p-4 bg-blue-100/50 rounded-lg border border-white/70 glow-effect">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-medium text-blue-800" data-key="cache_storage">Bộ nhớ
+                                            đệm</span>
+                                        <span class="text-xs text-blue-600">145 MB</span>
+                                    </div>
+                                    <div class="w-full bg-gray-300 rounded-full h-2">
+                                        <div class="bg-blue-700 h-2 rounded-full" style="width: 45%"></div>
+                                    </div>
+                                </div>
+                                <button onclick="clearCache()"
+                                    class="w-full p-3 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition duration-200 glow-effect"
+                                    data-key="clear_cache_btn">Xóa Bộ Nhớ Đệm</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button onclick="exportData()"
+                                class="flex items-center justify-center p-4 bg-gradient-to-r from-blue-700 to-blue-800 text-white rounded-lg hover:from-blue-800 hover:to-blue-900 transition duration-200 shadow-md glow-effect">
+                                <svg data-lucide="download" class="h-5 w-5 mr-2"></svg>
+                                <span data-key="export_data_btn">Xuất Dữ Liệu</span>
+                            </button>
+                            <a href="#"
+                                class="flex items-center justify-center p-4 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-lg hover:from-gray-600 hover:to-gray-700 transition duration-200 shadow-md glow-effect">
+                                <svg data-lucide="help-circle" class="h-5 w-5 mr-2"></svg>
+                                <span data-key="help_center_btn">Trung Tâm Trợ Giúp</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // =========================================================
+        // TRANSLATIONS
+        // =========================================================
+        const translations = {
+            vi: {
+                welcome_text: "Chào mừng",
+                safe_trip_wish: "Chúc bạn một ngày vận chuyển an toàn và hiệu quả.",
+                search_task_placeholder: "Tìm kiếm công việc...",
+                dashboard_title: "Trang Tổng Quan",
+                summary_title: "Tóm tắt hôm nay",
+                pickup_tasks_label: "Cần lấy hàng",
+                delivery_tasks_label: "Cần giao hàng",
+                total_tasks_label: "Tổng công việc",
+                tab_all: "Tất cả",
+                tab_pickup: "Lấy hàng",
+                tab_delivery: "Giao hàng",
+                back_to_dashboard: "Quay lại",
+                personal_info_title: "Thông Tin Cá Nhân",
+                change_avatar_button: "Thay Đổi Ảnh Đại Diện",
+                full_name_label: "Họ và Tên:",
+                email_label: "Email:",
+                role_label: "Vai trò:",
+                shuttle_driver_role: "Tài xế Trung chuyển",
+                statistics_title: "Thống Kê Công Việc",
+                statistics_subtitle: "Thống kê tài khoản",
+                total_trips_label: "Tổng chuyến giao",
+                completed_trips_label: "Chuyến hoàn thành",
+                active_trips_label: "Đang vận chuyển",
+                total_kilometers_label: "Tổng km",
+                account_info_title: "Thông tin tài khoản",
+                login_email_label: "Email đăng nhập",
+                account_created_label: "Ngày tạo tài khoản",
+                last_login_label: "Lần đăng nhập cuối",
+                account_status_label: "Trạng thái tài khoản",
+                account_status_active: "Hoạt động",
+                support_title: "Hỗ Trợ & Liên Hệ",
+                support_info: "Thông tin Hỗ trợ",
+                settings_title: "Cài Đặt Ứng Dụng",
+                language_settings_title: "Ngôn Ngữ Hiển Thị",
+                language_settings_desc: "Chọn ngôn ngữ bạn muốn sử dụng trên giao diện:",
+                current_language_label: "Ngôn ngữ hiện tại:",
+                font_size_title: "Kích Cỡ Chữ",
+                font_size_desc: "Tùy chỉnh kích cỡ chữ trên toàn bộ giao diện:",
+                size_small: "A Nhỏ",
+                size_medium: "A Vừa",
+                size_large: "A Lớn",
+                notification_settings_title: "Thông Báo & Âm Thanh",
+                notification_settings_desc: "Quản lý thông báo và cảnh báo:",
+                push_notifications: "Thông báo đẩy",
+                sound_alerts: "Âm thanh cảnh báo",
+                vibration_alerts: "Rung",
+                privacy_settings_title: "Bảo Mật & Quyền Riêng Tư",
+                privacy_settings_desc: "Kiểm soát quyền riêng tư và bảo mật:",
+                location_sharing: "Chia sẻ vị trí",
+                authentication: "Xác thực 2 yếu tố",
+                data_settings_title: "Dữ Liệu & Lưu Trữ",
+                data_settings_desc: "Quản lý bộ nhớ và dữ liệu:",
+                cache_storage: "Bộ nhớ đệm",
+                clear_cache_btn: "Xóa Bộ Nhớ Đệm",
+                export_data_btn: "Xuất Dữ Liệu",
+                help_center_btn: "Trung Tâm Trợ Giúp",
+                support_title: "Trung Tâm Hỗ Trợ",
+                support_hotline: "Đường Dây Nóng",
+                support_hotline_desc: "Hỗ trợ khẩn cấp 24/7",
+                support_chat: "Chat Hỗ Trợ",
+                support_chat_desc: "Trò chuyện trực tuyến",
+                start_chat: "Bắt đầu chat",
+                support_email: "Email Hỗ Trợ",
+                support_email_desc: "Phản hồi trong 24h",
+                faq_title: "Câu Hỏi Thường Gặp (FAQ)",
+                faq_1_q: "Làm thế nào để xem chi tiết công việc?",
+                faq_1_a: "Nhấn vào công việc trong danh sách để xem chi tiết địa chỉ, liên hệ và thông tin gói hàng.",
+                faq_2_q: "Tôi có thể thay đổi thứ tự giao hàng không?",
+                faq_2_a: "Có, bạn có thể tự do sắp xếp thứ tự giao hàng theo tuyến đường tối ưu nhất của mình.",
+                faq_3_q: "Cách tính phí và thưởng theo công việc?",
+                faq_3_a: "Phí được tính dựa trên số lượng công việc hoàn thành và khoảng cách. Thưởng cập nhật theo tuần.",
+                emergency_title: "Tình Huống Khẩn Cấp",
+                emergency_medical: "Y Tế & Tai Nạn",
+                emergency_medical_desc: "Liên hệ ngay trong tình huống khẩn cấp về sức khỏe.",
+                ambulance: "(Cấp cứu)",
+                emergency_breakdown: "Sự Cố Xe",
+                emergency_breakdown_desc: "Hỗ trợ sửa chữa nhanh chóng 24/7.",
+                roadside: "(Cứu hộ)",
+                dashboard_sidebar: "Dashboard",
+                personal_info_sidebar: "Thông tin cá nhân",
+                statistics_sidebar: "Thống kê",
+                support_sidebar: "Hỗ trợ",
+                settings_sidebar: "Cài đặt",
+                logout_sidebar: "Đăng xuất"
+            },
+            en: {
+                welcome_text: "Welcome",
+                safe_trip_wish: "Wish you a safe and efficient day of shipping.",
+                search_task_placeholder: "Search tasks...",
+                dashboard_title: "Dashboard Overview",
+                summary_title: "Today's Summary",
+                pickup_tasks_label: "Pickup Tasks",
+                delivery_tasks_label: "Delivery Tasks",
+                total_tasks_label: "Total Tasks",
+                tab_all: "All",
+                tab_pickup: "Pickup",
+                tab_delivery: "Delivery",
+                back_to_dashboard: "Back",
+                personal_info_title: "Personal Information",
+                change_avatar_button: "Change Avatar",
+                full_name_label: "Full Name:",
+                email_label: "Email:",
+                role_label: "Role:",
+                shuttle_driver_role: "Shuttle Driver",
+                statistics_title: "Task Statistics",
+                statistics_subtitle: "Account Statistics",
+                total_trips_label: "Total Deliveries",
+                completed_trips_label: "Completed Deliveries",
+                active_trips_label: "In Progress",
+                total_kilometers_label: "Total Kilometers",
+                account_info_title: "Account Information",
+                login_email_label: "Login Email",
+                account_created_label: "Account Creation Date",
+                last_login_label: "Last Login",
+                account_status_label: "Account Status",
+                account_status_active: "Active",
+                support_title: "Support & Contact",
+                support_info: "Support Information",
+                settings_title: "App Settings",
+                language_settings_title: "Display Language",
+                language_settings_desc: "Select the language you want to use on the interface:",
+                current_language_label: "Current language:",
+                font_size_title: "Font Size",
+                font_size_desc: "Customize the font size across the entire interface:",
+                size_small: "A Small",
+                size_medium: "A Medium",
+                size_large: "A Large",
+                notification_settings_title: "Notifications & Sound",
+                notification_settings_desc: "Manage notifications and alerts:",
+                push_notifications: "Push notifications",
+                sound_alerts: "Sound alerts",
+                vibration_alerts: "Vibration",
+                privacy_settings_title: "Security & Privacy",
+                privacy_settings_desc: "Control privacy and security:",
+                location_sharing: "Location sharing",
+                authentication: "Two-factor authentication",
+                data_settings_title: "Data & Storage",
+                data_settings_desc: "Manage memory and data:",
+                cache_storage: "Cache storage",
+                clear_cache_btn: "Clear Cache",
+                export_data_btn: "Export Data",
+                help_center_btn: "Help Center",
+                support_title: "Support Center",
+                support_hotline: "Hotline",
+                support_hotline_desc: "24/7 Emergency Support",
+                support_chat: "Live Chat",
+                support_chat_desc: "Online chat support",
+                start_chat: "Start chat",
+                support_email: "Email Support",
+                support_email_desc: "Response within 24h",
+                faq_title: "Frequently Asked Questions (FAQ)",
+                faq_1_q: "How to view task details?",
+                faq_1_a: "Click on a task in the list to view detailed address, contact and package information.",
+                faq_2_q: "Can I change the delivery order?",
+                faq_2_a: "Yes, you can freely arrange the delivery order according to your most optimal route.",
+                faq_3_q: "How are fees and bonuses calculated by task?",
+                faq_3_a: "Fees are calculated based on number of completed tasks and distance. Bonuses are updated weekly.",
+                emergency_title: "Emergency Situations",
+                emergency_medical: "Medical & Accidents",
+                emergency_medical_desc: "Contact immediately for health emergencies.",
+                ambulance: "(Ambulance)",
+                emergency_breakdown: "Vehicle Breakdown",
+                emergency_breakdown_desc: "Fast 24/7 repair support.",
+                roadside: "(Roadside)",
+                dashboard_sidebar: "Dashboard",
+                personal_info_sidebar: "Personal Info",
+                statistics_sidebar: "Statistics",
+                support_sidebar: "Support",
+                settings_sidebar: "Settings",
+                logout_sidebar: "Logout"
+            }
+        };
+
+        // =========================================================
+        // MOCK DATA
+        // =========================================================
+        const MOCK_DRIVER_DATA = {
+            fullName: "Nguyễn Hữu Huy",
+            email: "huy@3iexpress.vn",
+            avatarUrl: "https://placehold.co/100x100/F472B6/FFFFFF?text=H",
+        };
+
+        // =========================================================
+        // REAL DATA LOGIC
+        // =========================================================
+        let tasks = [];
+        let isFirstLoad = true;
+        const notificationSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+
+        function listenForOrders() {
+            const ordersRef = collection(db, 'orders');
+            // Listen for orders where status is 'Đã thanh toán' (Potential Pickup) or 'Đang vận chuyển' (Potential Delivery)
+            const q = query(ordersRef, where("status", "in", ["Đã thanh toán", "Đang vận chuyển", "Chờ tài xế đường dài"]));
+
+            onSnapshot(q, (snapshot) => {
+                console.log('🔄 Shuttle: Nhận cập nhật real-time, số đơn:', snapshot.size);
+                const newTasks = [];
+                const user = auth.currentUser;
+                if (!user) {
+                    console.warn('⚠️ Shuttle: Không có user');
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const order = doc.data();
+                    const orderId = doc.id;
+
+                    // 1. Pickup Task: CHỈ khi senderMethod === 'Xe trung chuyển' && status === 'Đã thanh toán'
+                    if (order.senderMethod === 'Xe trung chuyển' && order.status === 'Đã thanh toán') {
+                        let taskStatus = 'new';
+                        if (order.shuttleDriverId === user.uid) {
+                            taskStatus = 'accepted';
+                        } else if (order.shuttleDriverId) {
+                            return; // Assigned to someone else
+                        }
+
+                        newTasks.push({
+                            id: orderId,
+                            type: 'pickup',
+                            trackingNumber: order.orderCode,
+                            status: taskStatus,
+                            address: order.senderAddress || order.sender,
+                            timeWindow: '8:00 - 17:00',
+                            contactName: order.sender,
+                            contactPhone: order.senderPhone || 'N/A',
+                            packageInfo: `${order.packages ? order.packages.length : 0} kiện - ${order.totalWeight || 0}kg`,
+                            latitude: order.senderLat || 0,
+                            longitude: order.senderLng || 0,
+                            rawOrder: order
+                        });
+                    }
+
+                    // 2. Delivery Task: CHỈ khi receiverMethod === 'Xe trung chuyển' && status === 'Đang vận chuyển'
+                    if (order.receiverMethod === 'Xe trung chuyển' && order.status === 'Đang vận chuyển') {
+                        let taskStatus = 'new';
+                        if (order.shuttleDriverId === user.uid) {
+                            taskStatus = 'accepted';
+                        } else if (order.shuttleDriverId) {
+                            // If assigned to someone else, skip. 
+                            // Note: If I picked it up, I am the shuttleDriverId, so I see it as 'accepted' delivery task.
+                            if (order.shuttleDriverId !== user.uid) return;
+                        }
+
+                        newTasks.push({
+                            id: orderId,
+                            type: 'delivery',
+                            trackingNumber: order.orderCode,
+                            status: taskStatus,
+                            address: order.receiverAddress || order.receiver,
+                            timeWindow: '8:00 - 17:00',
+                            contactName: order.receiver,
+                            contactPhone: order.receiverPhone || 'N/A',
+                            packageInfo: `${order.packages ? order.packages.length : 0} kiện - ${order.totalWeight || 0}kg`,
+                            latitude: order.receiverLat || 0,
+                            longitude: order.receiverLng || 0,
+                            rawOrder: order
+                        });
+                    }
+                });
+
+                // Check for new tasks to notify (only for 'new' status tasks that are not yet seen)
+                if (!isFirstLoad) {
+                    const newIds = newTasks.filter(t => t.status === 'new').map(t => t.id);
+                    const oldIds = tasks.map(t => t.id);
+                    const added = newIds.filter(id => !oldIds.includes(id));
+
+                    if (added.length > 0) {
+                        notificationSound.play().catch(e => console.log('Audio play failed:', e));
+                        alert(`Có ${added.length} đơn hàng mới cần trung chuyển!`);
+                    }
+                }
+
+                tasks = newTasks;
+                console.log('✅ Shuttle: Cập nhật tasks, tổng số:', newTasks.length);
+                renderTasks();
+                isFirstLoad = false;
+            }, (error) => {
+                console.error('❌ Lỗi khi lắng nghe đơn hàng (shuttle):', error);
+            });
+        }
+
+
+        // =========================================================
+        // TRANSLATE INTERFACE
+        // =========================================================
+        function translateInterface(lang) {
+            const elements = document.querySelectorAll('[data-key]');
+            const langData = translations[lang] || translations['vi'];
+
+            elements.forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (langData[key]) {
+                    el.textContent = langData[key];
+                }
+            });
+
+            const placeholders = document.querySelectorAll('[data-key-placeholder]');
+            placeholders.forEach(el => {
+                const key = el.getAttribute('data-key-placeholder');
+                if (langData[key]) {
+                    el.placeholder = langData[key];
+                }
+            });
+
+            document.getElementById('current-language').textContent = lang === 'vi' ? 'Tiếng Việt' : 'English';
+
+            document.querySelectorAll('.font-size-btn').forEach(button => {
+                const sizeKey = button.getAttribute('data-key');
+                if (langData[sizeKey]) {
+                    button.textContent = langData[sizeKey];
+                }
+            });
+
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                const section = link.getAttribute('data-section');
+                if (section && langData[`${section}_sidebar`]) {
+                    link.title = langData[`${section}_sidebar`];
+                }
+            });
+            document.getElementById('logout-button-sidebar').title = langData['logout_sidebar'] || "Logout";
+        }
+
+        // =========================================================
+        // FETCH DRIVER INFO
+        // =========================================================
+        async function fetchDriverInfo() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve(MOCK_DRIVER_DATA);
+                }, 1000);
+            });
+        }
+
+        function updateDriverUI(driverData) {
+            const name = driverData.fullName;
+            const email = driverData.email;
+            const avatar = driverData.avatarUrl;
+
+            document.getElementById('splash-driver-name').textContent = name.split(' ').pop();
+            document.getElementById('driver-name-header').textContent = name;
+            document.getElementById('avatar-display').src = avatar;
+            document.getElementById('profile-avatar').src = avatar;
+            document.getElementById('info-full-name').textContent = name;
+            document.getElementById('info-email').textContent = email;
+        }
+
+        // =========================================================
+        // INITIALIZE DASHBOARD
+        // =========================================================
+        async function initializeDashboard() {
+            const savedLang = localStorage.getItem('appLang') || 'vi';
+            translateInterface(savedLang);
+
+            const splashScreen = document.getElementById('welcome-splash');
+            const dashboardContent = document.getElementById('dashboard-content');
+
+            try {
+                const driverInfo = await fetchDriverInfo();
+                updateDriverUI(driverInfo);
+                listenForOrders();
+
+                setTimeout(() => {
+                    splashScreen.classList.add('hidden');
+                    dashboardContent.classList.remove('hidden');
+                }, 500);
+
+            } catch (error) {
+                console.error("Lỗi khi tải thông tin tài xế:", error);
+                setTimeout(() => {
+                    splashScreen.classList.add('hidden');
+                    dashboardContent.classList.remove('hidden');
+                }, 500);
+            }
+        }
+
+        // =========================================================
+        // RENDER TASKS
+        // =========================================================
+        function renderTasks(filter = 'all') {
+            const container = document.getElementById('task-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            let filteredTasks = tasks;
+            if (filter === 'pickup') {
+                filteredTasks = tasks.filter(t => t.type === 'pickup');
+            } else if (filter === 'delivery') {
+                filteredTasks = tasks.filter(t => t.type === 'delivery');
+            }
+
+            if (filteredTasks.length === 0) {
+                container.innerHTML = `
+                        <div class="glass-effect p-6 rounded-xl shadow-md text-center">
+                            <p class="text-gray-500">Không có công việc nào phù hợp.</p>
+                        </div>`;
+                return;
+            }
+
+            filteredTasks.forEach(task => {
+                const card = createTaskCard(task);
+                container.appendChild(card);
+            });
+
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function createTaskCard(task) {
+            const card = document.createElement('div');
+            card.className = 'glass-effect p-4 rounded-xl shadow-lg card-shadow task-card mb-4 border border-white/20 hover:scale-[1.02] transition-transform cursor-pointer';
+            card.onclick = () => showTaskDetail(task);
+
+            const isPickup = task.type === 'pickup';
+            const typeIcon = isPickup ? 'arrow-down-circle' : 'arrow-up-circle';
+            const typeColorClass = isPickup ? 'text-green-600 bg-green-50' : 'text-blue-600 bg-blue-50';
+            const typeLabel = isPickup ? 'LẤY HÀNG' : 'GIAO HÀNG';
+
+            // Status styling
+            let statusClass = 'bg-gray-100 text-gray-600';
+            let statusLabel = 'Mới';
+            if (task.status === 'new') {
+                statusClass = 'bg-red-100 text-red-600 animate-pulse';
+                statusLabel = 'Mới';
+            } else if (task.status === 'accepted') {
+                statusClass = 'bg-yellow-100 text-yellow-700';
+                statusLabel = 'Đang thực hiện';
+            }
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg ${typeColorClass}">
+                            <svg data-lucide="${typeIcon}" class="h-6 w-6"></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-base font-bold text-gray-800 leading-tight">${typeLabel}</h4>
+                            <p class="text-xs text-gray-500 font-mono mt-0.5">${task.trackingNumber}</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${statusClass}">
+                        ${statusLabel}
+                    </span>
+                </div>
+                
+                <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                        <svg data-lucide="map-pin" class="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0"></svg>
+                        <span class="text-sm text-gray-700 font-medium line-clamp-2">${task.address}</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between pt-2">
+                        <div class="flex items-center gap-2 text-xs text-gray-500">
+                            <svg data-lucide="package" class="h-3 w-3"></svg>
+                            <span>${task.packageInfo}</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-xs font-semibold text-blue-600">
+                            <span>Chi tiết</span>
+                            <svg data-lucide="chevron-right" class="h-3 w-3"></svg>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // =========================================================
+        // SHOW TASK DETAIL
+        // =========================================================
+        function showTaskDetail(task) {
+            const detailContent = document.getElementById('task-detail-content');
+            const isPickup = task.type === 'pickup';
+            const typeIcon = isPickup ? 'arrow-down-circle' : 'arrow-up-circle';
+            const typeColor = isPickup ? 'green' : 'blue';
+            const typeLabel = isPickup ? 'LẤY HÀNG TẠI NHÀ' : 'GIAO HÀNG TẬN NƠI';
+            const actionLabel = isPickup ? 'XÁC NHẬN ĐÃ LẤY HÀNG' : 'XÁC NHẬN ĐÃ GIAO HÀNG';
+
+            detailContent.innerHTML = `
+                <!-- Task Type Header -->
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow mb-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="task-type-${task.type} p-4 rounded-xl">
+                            <svg data-lucide="${typeIcon}" class="h-12 w-12 text-white"></svg>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">${typeLabel}</h2>
+                            <p class="text-gray-600">${task.trackingNumber}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map Thumbnail -->
+                <div class="glass-effect p-4 rounded-xl shadow-md card-shadow mb-6">
+                    <div class="map-thumbnail">
+                        <svg data-lucide="map" class="h-16 w-16 text-blue-500"></svg>
+                    </div>
+                    <button onclick="openMaps(${task.latitude}, ${task.longitude})" class="w-full mt-4 action-btn action-btn-secondary">
+                        <svg data-lucide="navigation" class="h-5 w-5"></svg>
+                        CHỈ ĐƯỜNG
+                    </button>
+                </div>
+
+                <!-- Package Info -->
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow mb-6 glow-effect">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <svg data-lucide="package" class="h-6 w-6 mr-2 text-blue-600"></svg>
+                        Thông tin Gói hàng
+                    </h3>
+                    <div class="info-row">
+                        <span class="info-label">Mã vận đơn:</span>
+                        <span class="info-value">${task.trackingNumber}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Mô tả:</span>
+                        <span class="info-value">${task.packageInfo}</span>
+                    </div>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow mb-6 glow-effect">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <svg data-lucide="user" class="h-6 w-6 mr-2 text-blue-600"></svg>
+                        Thông tin Liên hệ
+                    </h3>
+                    <div class="info-row">
+                        <span class="info-label">${isPickup ? 'Người gửi' : 'Người nhận'}:</span>
+                        <span class="info-value">${task.contactName}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Địa chỉ:</span>
+                        <span class="info-value text-sm">${task.address}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">SĐT:</span>
+                        <span class="info-value">${task.contactPhone}</span>
+                    </div>
+                    <button onclick="callPhone('${task.contactPhone}')" class="w-full mt-4 action-btn action-btn-secondary">
+                        <svg data-lucide="phone" class="h-5 w-5"></svg>
+                        GỌI ĐIỆN
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="glass-effect p-6 rounded-xl shadow-md card-shadow mb-6 glow-effect">
+                    ${task.status === 'new' ? `
+                        <button onclick="acceptOrder('${task.id}')" class="w-full mb-4 action-btn action-btn-primary bg-yellow-500 hover:bg-yellow-600 border-yellow-500">
+                            <svg data-lucide="hand" class="h-5 w-5"></svg>
+                            NHẬN ĐƠN
+                        </button>
+                    ` : `
+                        <button onclick="completeTask('${task.id}', '${task.type}')" class="w-full mb-4 action-btn action-btn-primary">
+                            <svg data-lucide="check-circle" class="h-5 w-5"></svg>
+                            ${actionLabel}
+                        </button>
+                    `}
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="takePhoto('${task.id}')" class="action-btn bg-gray-600 text-white hover:bg-gray-700">
+                            <svg data-lucide="camera" class="h-5 w-5"></svg>
+                            Chụp ảnh
+                        </button>
+                        <button onclick="reportIssue('${task.id}')" class="action-btn bg-red-600 text-white hover:bg-red-700">
+                            <svg data-lucide="alert-circle" class="h-5 w-5"></svg>
+                            Báo cáo
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Switch to detail view
+            document.querySelectorAll('.main-content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('task-detail').classList.add('active');
+
+            lucide.createIcons();
+        }
+
+        function showDashboard() {
+            document.querySelectorAll('.main-content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('dashboard').classList.add('active');
+        }
+
+        // =========================================================
+        // HELPER FUNCTIONS
+        // =========================================================
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function callPhone(phone) {
+            window.location.href = `tel:${phone}`;
+        }
+
+        function openMaps(lat, lng) {
+            window.open(`https://www.google.com/maps?q=${lat},${lng}`, '_blank');
+        }
+
+        async function acceptOrder(taskId) {
+            try {
+                const orderRef = doc(db, 'orders', taskId);
+                const user = auth.currentUser;
+
+                // Fetch order to check type
+                const orderSnap = await getDoc(orderRef);
+                if (!orderSnap.exists()) {
+                    alert("Đơn hàng không tồn tại!");
+                    return;
+                }
+                const orderData = orderSnap.data();
+
+                const updates = {
+                    shuttleDriverId: user.uid
+                };
+
+                // If it's a delivery task (Receiver is Shuttle and Status is Shipping)
+                if (orderData.receiverMethod === 'Xe trung chuyển' && orderData.status === 'Đang vận chuyển') {
+                    updates.status = 'Đang giao hàng';
+                }
+
+                await updateDoc(orderRef, updates);
+                alert('Đã nhận đơn hàng thành công!');
+                showDashboard();
+            } catch (error) {
+                console.error("Lỗi khi nhận đơn:", error);
+                alert("Có lỗi xảy ra. Vui lòng thử lại.");
+            }
+        }
+
+        async function completeTask(taskId, taskType) {
+            if (!confirm(`Bạn có chắc chắn muốn xác nhận ${taskType === 'pickup' ? 'lấy hàng' : 'giao hàng'}?`)) {
+                return;
+            }
+
+            try {
+                const orderRef = doc(db, 'orders', taskId);
+                const orderSnap = await getDoc(orderRef);
+                const orderData = orderSnap.exists() ? orderSnap.data() : null;
+                const requiresLongHaul = orderData?.senderMethod === 'Xe trung chuyển';
+                const updates = {};
+                const user = auth.currentUser;
+
+                if (taskType === 'pickup') {
+                    updates.status = requiresLongHaul ? 'Chờ tài xế đường dài' : 'Đang vận chuyển';
+                    updates.shuttleDriverId = user.uid;
+                    updates.pickedUpAt = new Date();
+                    if (requiresLongHaul) {
+                        updates.handoverReadyAt = new Date();
+                        updates.longHaulStage = 'awaiting_driver';
+                    }
+                } else if (taskType === 'delivery') {
+                    updates.status = 'Hoàn thành';
+                    updates.deliveredAt = new Date();
+                }
+
+                await updateDoc(orderRef, updates);
+
+                alert(`Đã ${taskType === 'pickup' ? 'lấy hàng' : 'giao hàng'} thành công!`);
+                showDashboard();
+
+            } catch (error) {
+                console.error("Lỗi khi cập nhật trạng thái đơn hàng:", error);
+                alert("Có lỗi xảy ra. Vui lòng thử lại.");
+            }
+        }
+
+        function takePhoto(taskId) {
+            alert('Tính năng chụp ảnh sẽ được tích hợp với Camera API');
+        }
+
+        function reportIssue(taskId) {
+            const reason = prompt('Nhập lý do báo cáo sự cố:');
+            if (reason) {
+                alert('Đã báo cáo sự cố. Đội ngũ hỗ trợ sẽ liên hệ sớm nhất.');
+            }
+        }
+
+        // =========================================================
+        // TAB NAVIGATION
+        // =========================================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const tab = this.getAttribute('data-tab');
+                renderTasks(tab);
+            });
+        });
+
+        // =========================================================
+        // SIDEBAR NAVIGATION
+        // =========================================================
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', function (e) {
+                if (this.id === 'logout-button-sidebar') {
+                    return;
+                }
+
+                e.preventDefault();
+                const sectionId = this.getAttribute('data-section');
+
+                document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                document.querySelectorAll('.main-content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // =========================================================
+        // LANGUAGE & FONT SIZE TOGGLE
+        // =========================================================
+        const langToggle = document.getElementById('language-toggle');
+        if (localStorage.getItem('appLang') === 'en') {
+            langToggle.checked = false;
+        } else {
+            langToggle.checked = true;
+        }
+
+        langToggle.addEventListener('change', function () {
+            const newLang = this.checked ? 'vi' : 'en';
+            localStorage.setItem('appLang', newLang);
+            translateInterface(newLang);
+        });
+
+        document.querySelectorAll('.font-size-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                const size = this.getAttribute('data-size');
+                document.body.classList.remove('text-scale-sm', 'text-scale-md', 'text-scale-lg');
+                document.body.classList.add(`text-scale-${size.charAt(0)}m`);
+
+                document.querySelectorAll('.font-size-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-700', 'text-white', 'hover:bg-blue-800', 'shadow-lg', 'border');
+                    btn.classList.add('bg-white/70', 'text-blue-800', 'hover:bg-blue-500', 'hover:text-white', 'shadow-md');
+                });
+                this.classList.add('bg-blue-700', 'text-white', 'hover:bg-blue-800', 'shadow-lg', 'border', 'border-white/70');
+                this.classList.remove('bg-white/70', 'text-blue-800', 'hover:bg-blue-500', 'hover:text-white', 'shadow-md');
+            });
+        });
+
+        function toggleSettings(contentId, iconId) {
+            const content = document.getElementById(contentId);
+            const icon = document.getElementById(iconId);
+
+            if (content.classList.contains('open')) {
+                content.style.maxHeight = '0';
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                content.style.maxHeight = content.scrollHeight + "px";
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        // =========================================================
+        // AVATAR UPLOADER
+        // =========================================================
+        document.getElementById('change-avatar-btn').addEventListener('click', function () {
+            document.getElementById('avatar-uploader').click();
+        });
+
+        document.getElementById('avatar-uploader').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const newAvatarUrl = e.target.result;
+                    document.getElementById('avatar-display').src = newAvatarUrl;
+                    document.getElementById('profile-avatar').src = newAvatarUrl;
+                    alert("Ảnh đại diện đã được cập nhật trên giao diện! (Cần Backend để lưu trữ)");
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // =========================================================
+        // NEW FEATURES FUNCTIONS
+        // =========================================================
+
+        function toggleFAQ(index) {
+            const faqItem = event.currentTarget;
+            const answer = faqItem.querySelector('.faq-answer');
+            const arrow = faqItem.querySelector('.faq-arrow');
+
+            const isHidden = answer.classList.contains('hidden');
+
+            // Đóng tất cả FAQ items
+            document.querySelectorAll('.faq-answer').forEach(ans => {
+                ans.classList.add('hidden');
+            });
+            document.querySelectorAll('.faq-arrow').forEach(arr => {
+                arr.style.transform = 'rotate(0deg)';
+            });
+
+            // Mở FAQ item được click
+            if (isHidden) {
+                answer.classList.remove('hidden');
+                arrow.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function openChat() {
+            alert('Tính năng chat hỗ trợ sẽ được tích hợp với Live Chat API. Vui lòng liên hệ hotline 1900 1234.');
+        }
+
+        function clearCache() {
+            if (confirm('Bạn có chắc muốn xóa bộ nhớ đệm? Hành động này có thể làm ứng dụng tải chậm hơn một chút.')) {
+                alert('Đã xóa bộ nhớ đệm thành công!');
+            }
+        }
+
+        function exportData() {
+            alert('Tính năng xuất dữ liệu sẽ được phát triển trong phiên bản tiếp theo.');
+        }
+
+        // Expose functions to window
+        window.showTaskDetail = showTaskDetail;
+        window.showDashboard = showDashboard;
+        window.completeTask = completeTask;
+        window.takePhoto = takePhoto;
+        window.reportIssue = reportIssue;
+        window.toggleSettings = toggleSettings;
+        window.toggleFAQ = toggleFAQ;
+        window.openChat = openChat;
+        window.clearCache = clearCache;
+        window.exportData = exportData;
+        window.acceptOrder = acceptOrder;
+        window.openMaps = openMaps;
+        window.callPhone = callPhone;
+
+        // Initialize Dashboard on Auth Change
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                initializeDashboard();
+            } else {
+                // Redirect to login if not authenticated
+                window.location.href = 'Login.html';
+            }
+        });
+
+    </script>
+</body>
+
+</html>

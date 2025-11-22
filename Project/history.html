@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử đơn hàng - 3I Express</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            min-height: 100vh;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .scale-in {
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #10b981;
+            color: white;
+        }
+
+        .status-shipping {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .status-cancelled {
+            background: #ef4444;
+            color: white;
+        }
+
+        .status-pending {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .status-paid {
+            background: #10b981;
+            color: white;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-button:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        .search-input {
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .filter-select {
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:hover {
+            transform: translateY(-2px);
+        }
+
+        .table-row {
+            transition: all 0.3s ease;
+        }
+
+        .table-row:hover {
+            background: #f8fafc;
+            transform: scale(1.01);
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Back Button -->
+    <button class="back-button" onclick="goBack()">
+        <i data-lucide="arrow-left"></i>
+    </button>
+
+    <!-- Main Container -->
+    <div class="min-h-screen p-6">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- Header -->
+            <div class="fade-in mb-8">
+                <h1 class="text-4xl font-bold text-white mb-2">Lịch sử đơn hàng</h1>
+                <p class="text-white/80 text-lg">Quản lý và theo dõi tất cả đơn hàng của bạn</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="card-hover bg-white rounded-xl p-6 shadow-lg slide-up" style="animation-delay: 0.1s;">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Tổng đơn hàng</p>
+                            <p class="text-3xl font-bold text-gray-900">1,234</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="package" class="w-6 h-6 text-blue-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-white rounded-xl p-6 shadow-lg slide-up" style="animation-delay: 0.2s;">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Hoàn thành</p>
+                            <p class="text-3xl font-bold text-green-600">1,156</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-6 h-6 text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-white rounded-xl p-6 shadow-lg slide-up" style="animation-delay: 0.3s;">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Đang giao</p>
+                            <p class="text-3xl font-bold text-orange-600">54</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="truck" class="w-6 h-6 text-orange-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-hover bg-white rounded-xl p-6 shadow-lg slide-up" style="animation-delay: 0.4s;">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium">Đã hủy</p>
+                            <p class="text-3xl font-bold text-red-600">24</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <i data-lucide="x-circle" class="w-6 h-6 text-red-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="bg-white rounded-xl p-6 shadow-lg mb-8 slide-up" style="animation-delay: 0.5s;">
+                <div class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <i data-lucide="search"
+                                class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                            <input type="text" placeholder="Tìm kiếm theo mã đơn hàng, tên người gửi/nhận..."
+                                class="search-input w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <select
+                            class="filter-select px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option>Tất cả trạng thái</option>
+                            <option>Hoàn thành</option>
+                            <option>Đang giao</option>
+                            <option>Đã hủy</option>
+                        </select>
+                        <select
+                            class="filter-select px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option>Mới nhất</option>
+                            <option>Cũ nhất</option>
+                            <option>Theo giá</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden slide-up" style="animation-delay: 0.6s;">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-xl font-semibold text-gray-900">Danh sách đơn hàng</h2>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Mã đơn hàng</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Ngày tạo</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Người gửi</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Người nhận</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Trạng thái</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Số tiền</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            <!-- Orders will be loaded dynamically here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="flex justify-center mt-8 slide-up" style="animation-delay: 0.7s;">
+                <nav class="flex space-x-2">
+                    <button
+                        class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Trước</button>
+                    <button
+                        class="px-3 py-2 text-sm font-medium text-white bg-blue-600 border border-blue-600 rounded-lg">1</button>
+                    <button
+                        class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">2</button>
+                    <button
+                        class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">3</button>
+                    <button
+                        class="px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">Sau</button>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBVmcBZozawgkE-iAYsHLswc_0Lr-J-XWk",
+            authDomain: "httt-10da1.firebaseapp.com",
+            projectId: "httt-10da1",
+            storageBucket: "httt-10da1.appspot.com",
+            messagingSenderId: "487693876457",
+            appId: "1:487693876457:web:44e97ff764bb8f97010478"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Back button function
+        window.goBack = function () {
+            // Add smooth transition effect
+            document.body.style.transition = 'opacity 0.3s ease';
+            document.body.style.opacity = '0';
+
+            setTimeout(() => {
+                window.location.href = 'customer_dashboard.html';
+            }, 300);
+        };
+
+        // Function to format date
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            try {
+                // If it's a Firestore Timestamp
+                if (timestamp.toDate) {
+                    return timestamp.toDate().toLocaleDateString('vi-VN');
+                }
+                // If it's already a Date object
+                if (timestamp instanceof Date) {
+                    return timestamp.toLocaleDateString('vi-VN');
+                }
+                // If it has seconds property (Firestore Timestamp)
+                if (timestamp.seconds) {
+                    return new Date(timestamp.seconds * 1000).toLocaleDateString('vi-VN');
+                }
+                // Try to parse as date string
+                return new Date(timestamp).toLocaleDateString('vi-VN');
+            } catch (error) {
+                console.error('Lỗi định dạng ngày:', error, timestamp);
+                return 'N/A';
+            }
+        }
+
+        // Function to get status badge class
+        function getStatusClass(status) {
+            if (!status) return 'status-pending';
+
+            const statusUpper = status.toUpperCase();
+
+            // Hoàn thành / Đã giao
+            if (statusUpper.includes('HOÀN THÀNH') ||
+                statusUpper.includes('ĐÃ GIAO') ||
+                statusUpper.includes('THÀNH CÔNG') ||
+                status === 'Đã giao hàng') {
+                return 'status-completed';
+            }
+            // Đang giao / Vận chuyển
+            else if (statusUpper.includes('ĐANG GIAO') ||
+                statusUpper.includes('ĐANG VẬN') ||
+                statusUpper.includes('VẬN CHUYỂN') ||
+                statusUpper.includes('CHỜ TÀI XẾ ĐƯỜNG DÀI') ||
+                status === 'Đang vận chuyển' ||
+                status === 'Chờ tài xế đường dài') {
+                return 'status-shipping';
+            }
+            // Đã hủy
+            else if (statusUpper.includes('HỦY') ||
+                statusUpper.includes('HỦY BỎ') ||
+                status === 'Đã hủy') {
+                return 'status-cancelled';
+            }
+            // Đã thanh toán (màu xanh lá)
+            else if (statusUpper.includes('ĐÃ THANH TOÁN') ||
+                statusUpper.includes('ĐÃ THANH') ||
+                status === 'Đã thanh toán') {
+                return 'status-paid'; // Dùng màu paid (xanh lá)
+            }
+            // Mặc định - chờ thanh toán hoặc đang xử lý
+            else {
+                return 'status-pending';
+            }
+        }
+
+        // Function to get status badge text
+        function getStatusText(status) {
+            if (!status) return 'Chờ xử lý';
+
+            const statusUpper = status.toUpperCase();
+
+            // Giữ nguyên nếu là các status chuẩn
+            if (statusUpper.includes('HOÀN THÀNH') || statusUpper.includes('ĐÃ GIAO')) return 'Hoàn thành';
+            if (statusUpper.includes('ĐANG GIAO') || statusUpper.includes('ĐANG VẬN')) return 'Đang giao hàng';
+            if (statusUpper.includes('CHỜ TÀI XẾ ĐƯỜNG DÀI')) return 'Chờ tài xế đường dài';
+            if (statusUpper.includes('ĐÃ THANH TOÁN') || statusUpper.includes('ĐÃ THANH')) return 'Đã thanh toán';
+            if (statusUpper.includes('HỦY')) return 'Đã hủy';
+            if (statusUpper.includes('CHỜ THANH TOÁN')) return 'Chờ thanh toán';
+
+            // Trả về status gốc nếu không match
+            return status;
+        }
+
+        // Function to extract sender name from address string
+        function getSenderName(addressString) {
+            if (!addressString) return 'N/A';
+            const parts = addressString.split(' - ');
+            if (parts.length > 0) return parts[0];
+            return 'N/A';
+        }
+
+        // Function to extract receiver name from address string
+        function getReceiverName(addressString) {
+            if (!addressString) return 'N/A';
+            const parts = addressString.split(' - ');
+            if (parts.length > 0) return parts[0];
+            return 'N/A';
+        }
+
+        // Function to display orders
+        function displayOrders(orders) {
+            const tbody = document.querySelector('tbody');
+            tbody.innerHTML = '';
+
+            if (orders.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                            Bạn chưa có đơn hàng nào.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            orders.forEach(order => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+
+                console.log('Debug order status:', order.orderCode, '->', order.status);
+                const statusClass = getStatusClass(order.status);
+                const statusText = getStatusText(order.status);
+                const senderName = getSenderName(order.sender);
+                const receiverName = getReceiverName(order.receiver);
+                const createdDate = formatDate(order.createdAt);
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="order-details.html?code=${order.orderCode}" class="text-blue-600 hover:text-blue-800 font-medium">${order.orderCode}</a>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${createdDate}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${senderName}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${receiverName}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${order.total || '0đ'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <a href="order-details.html?code=${order.orderCode}" class="text-blue-600 hover:text-blue-800 font-medium">Xem chi tiết</a>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            // Update stats
+            const totalOrders = orders.length;
+            const completedOrders = orders.filter(o => {
+                const s = (o.status || '').toUpperCase();
+                return s.includes('HOÀN THÀNH') || s.includes('ĐÃ GIAO');
+            }).length;
+            const shippingOrders = orders.filter(o => {
+                const s = (o.status || '').toUpperCase();
+                return s.includes('ĐANG GIAO') || s.includes('ĐANG VẬN') || s.includes('VẬN CHUYỂN') || s.includes('ĐÃ THANH TOÁN') || s.includes('CHỜ TÀI XẾ ĐƯỜNG DÀI');
+            }).length;
+            const cancelledOrders = orders.filter(o => {
+                const s = (o.status || '').toUpperCase();
+                return s.includes('HỦY');
+            }).length;
+
+            document.querySelector('.card-hover:first-child p.text-3xl').textContent = totalOrders;
+            document.querySelectorAll('.card-hover p.text-3xl')[1].textContent = completedOrders;
+            document.querySelectorAll('.card-hover p.text-3xl')[2].textContent = shippingOrders;
+            document.querySelectorAll('.card-hover p.text-3xl')[3].textContent = cancelledOrders;
+
+            // Recreate icons
+            lucide.createIcons();
+
+            // Add hover effects to table rows
+            document.querySelectorAll('.table-row').forEach(row => {
+                row.addEventListener('mouseenter', () => {
+                    row.style.transform = 'scale(1.01)';
+                    row.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+                });
+
+                row.addEventListener('mouseleave', () => {
+                    row.style.transform = 'scale(1)';
+                    row.style.boxShadow = 'none';
+                });
+            });
+        }
+
+        let unsubscribeOrders = null;
+
+        function subscribeToUserOrders(userId) {
+            if (unsubscribeOrders) {
+                unsubscribeOrders();
+                unsubscribeOrders = null;
+            }
+
+            console.log('Đang lắng nghe đơn hàng cho user:', userId);
+            const ordersRef = collection(db, 'orders');
+            const orderedQuery = query(ordersRef, where('userId', '==', userId), orderBy('createdAt', 'desc'));
+            const fallbackQuery = query(ordersRef, where('userId', '==', userId));
+
+            const attachListener = (ordersQuery, allowFallback = true) => {
+                const sortOrders = (orders) => {
+                    if (orders.length === 0) return orders;
+                    if (!orders[0].createdAt) return orders;
+                    return orders.sort((a, b) => {
+                        const dateA = a.createdAt?.toDate ? a.createdAt.toDate() : new Date(a.createdAt);
+                        const dateB = b.createdAt?.toDate ? b.createdAt.toDate() : new Date(b.createdAt);
+                        return dateB - dateA;
+                    });
+                };
+
+                unsubscribeOrders = onSnapshot(ordersQuery, (snapshot) => {
+                    const orders = [];
+                    snapshot.forEach(docSnap => {
+                        orders.push(docSnap.data());
+                    });
+
+                    console.log('Nhận được cập nhật đơn hàng:', orders.length);
+                    displayOrders(sortOrders(orders));
+                }, (error) => {
+                    console.warn('Lỗi khi lắng nghe orders:', error);
+                    if (allowFallback) {
+                        if (unsubscribeOrders) {
+                            unsubscribeOrders();
+                            unsubscribeOrders = null;
+                        }
+                        attachListener(fallbackQuery, false);
+                    } else {
+                        displayOrders([]);
+                    }
+                });
+            };
+
+            attachListener(orderedQuery, true);
+        }
+
+        // Check authentication and load orders
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                subscribeToUserOrders(user.uid);
+            } else {
+                if (unsubscribeOrders) {
+                    unsubscribeOrders();
+                    unsubscribeOrders = null;
+                }
+                window.location.href = 'Log&Sign.html';
+            }
+        });
+
+        // Search functionality
+        const searchInput = document.querySelector('.search-input');
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const tableRows = document.querySelectorAll('.table-row');
+
+            tableRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                    row.style.animation = 'slideUp 0.3s ease-out';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Filter functionality
+        const statusFilter = document.querySelectorAll('.filter-select')[0];
+        statusFilter.addEventListener('change', (e) => {
+            const selectedStatus = e.target.value;
+            const tableRows = document.querySelectorAll('.table-row');
+
+            tableRows.forEach(row => {
+                const statusBadge = row.querySelector('.status-badge');
+                if (selectedStatus === 'Tất cả trạng thái' || statusBadge.textContent.includes(selectedStatus)) {
+                    row.style.display = '';
+                    row.style.animation = 'slideUp 0.3s ease-out';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

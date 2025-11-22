@@ -1,0 +1,7 @@
+UID,Ho_Ten,Email,Vai_Tro,SDT,Dia_Chi,Bang_Lai,Bien_So
+user_customer_001,Nguyễn Văn A,nguyenvana@example.com,customer,0901234567,"123 Đường Lê Lợi, Quận 1, TP.HCM",,
+user_customer_002,Trần Thị B,tranthib@example.com,customer,0909876543,"456 Đường Nguyễn Huệ, Quận 1, TP.HCM",,
+user_driver_longhaul_001,"Lê Văn C (Tài xế đường dài)",taixe_longhaul_1@example.com,driver_longhaul,0912345678,,FC-123456,51C-999.99
+user_driver_shuttle_001,"Phạm Văn D (Tài xế trung chuyển)",taixe_shuttle_1@example.com,driver_shuttle,0987654321,,C-654321,59D-111.11
+user_admin_001,Quản Trị Viên,admin@3iexpress.com,admin,,,,
+user_support_001,Nhân Viên Hỗ Trợ,support@3iexpress.com,support,,,,
